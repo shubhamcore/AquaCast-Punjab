@@ -1,0 +1,32 @@
+# Streamlit configuration for AquaCast
+# -----------------------------------------------------------------------------
+# Tuned so the app can be screen-recorded cleanly: the developer toolbar
+# (share / settings / star) is hidden and the automatic multipage nav is
+# suppressed, because the app drives navigation from its own sidebar radio.
+#
+# The top bar is deliberately NOT hidden — the Farmer dashboard keeps the farm
+# controls (district, hectares) in the sidebar, and hiding the header would also
+# hide the control used to collapse it.
+
+[server]
+headless = true
+address = "0.0.0.0"
+port = 8501
+enableCORS = true
+enableXsrfProtection = true
+enableWebsocketCompression = false
+
+[client]
+# "minimal" removes the top-right developer toolbar from the recording
+toolbarMode = "minimal"
+
+[theme]
+base = "light"
+primaryColor = "#0B6E4F"
+backgroundColor = "#F6F8FB"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#0F1B2D"
+font = "sans serif"
+
+[browser]
+gatherUsageStats = false
