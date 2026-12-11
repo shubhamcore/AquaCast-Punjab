@@ -558,7 +558,7 @@ with T[4]:
 # ===========================================================================
 with T[5]:
     st.markdown("### 🏦 Climate finance" + ui.badge(
-        "Illustrative — not an offer of credit"))
+        "Illustrative — not an offer of credit"), unsafe_allow_html=True)
     st.caption("Finance for your selected Climate Twin scenario. Rates and subsidies are illustrative.")
 
     size = st.selectbox("Farm size class", ["marginal", "small", "medium", "large"],
@@ -619,7 +619,7 @@ with T[5]:
                f"{lv['years_gained']:+.1f} years of pump life gained.")
 
     ui.rule()
-    st.markdown("#### Carbon revenue" + ui.badge("Estimate — not a validated credit"))
+    st.markdown("#### Carbon revenue" + ui.badge("Estimate — not a validated credit"), unsafe_allow_html=True)
     v = verified_carbon(_verify(_scn_tuple(base), _scn_tuple(prop),
                                 district, hectares))
     st.markdown(f'<div class="ac-card">{v["note"]}</div>', unsafe_allow_html=True)

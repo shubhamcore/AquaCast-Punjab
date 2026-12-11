@@ -311,7 +311,7 @@ with T[4]:
 
 # ===========================================================================
 with T[5]:
-    st.markdown("### 🏦 Finance" + ui.badge("Illustrative — not an offer"))
+    st.markdown("### 🏦 Finance" + ui.badge("Illustrative — not an offer"), unsafe_allow_html=True)
     st.markdown(
         f'<div class="ac-muted">Total loan-book exposure by district against '
         f'the aquifer risk sitting behind it. A falling water table is a credit '
