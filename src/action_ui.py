@@ -208,6 +208,7 @@ def render_action_plan(default):
         st.warning("Opening cash unknown. In-season affordability is unverified.")
     st.write(f"First-year net cash after transition and household costs: INR {finance['first_year_cash']:,.0f}")
     st.caption(finance["pumping_reason"])
+    st.write(f"Keeping the current rotation gives INR {finance['baseline_first_year']:,.0f} in year one. Difference with this option: INR {finance['first_year_cash']-finance['baseline_first_year']:+,.0f}.")
     if finance["forecast"]:
         fc = finance["forecast"]
         st.caption(f"Historical district reference {fc['reference']} · {fc['model']} +{fc['horizon']} days · held-out interval coverage {fc['coverage']:.1f}%")

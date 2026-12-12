@@ -44,6 +44,9 @@ class Terms:
     hours: float | None = None
 
     def __post_init__(self):
+        optional={"current_income","drip_quote","starting_cash","pump_depth","intake","flow","hours"}
+        if any(value is None and key not in optional for key,value in asdict(self).items()):
+            raise ValueError("A required financial input is missing.")
         values = [v for v in asdict(self).values() if v is not None]
         if not all(isfinite(v) and v >= 0 for v in values) or not 1 <= self.years <= 30:
             raise ValueError("Use finite non-negative inputs and a term of 1–30 years.")
@@ -124,7 +127,7 @@ def cashflow(base, plan, current, proposed, terms):
                 annual_cash=after_debt, stressed_cash=stress_cash, npv=npv,
                 payback=net_capex / gain if gain > 0 else None,
                 roi_pct=100 * (gain * terms.years - net_capex) / net_capex if net_capex > 0 else None,
-                baseline_stressed=baseline_stressed, feasible=feasible, **ledger)
+                baseline_stressed=baseline_stressed,baseline_first_year=base_ledger["first_year_cash"], feasible=feasible, **ledger)
 
 
 def alternatives(base, terms, forecast_override="bundled"):
@@ -191,7 +194,12 @@ def scenario_id(base, plan, terms):
 
     finance = {key: float(value) if value is not None else None
                for key, value in asdict(terms).items()}
-    data = json.dumps([VERSION, farm_key(base), farm_key(plan), finance], sort_keys=True)
+    from .adaptive import evidence
+    try:
+        dataset = evidence()[base.district]
+    except (OSError,ValueError,KeyError):
+        dataset = {"dataset_sha256":"unavailable","checkpoint_sha256":"unavailable"}
+    data = json.dumps([VERSION,dataset["dataset_sha256"],dataset["checkpoint_sha256"],farm_key(base),farm_key(plan),finance],sort_keys=True)
     return sha256(data.encode()).hexdigest()[:12]
 
 
