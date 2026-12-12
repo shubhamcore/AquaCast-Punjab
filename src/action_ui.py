@@ -239,7 +239,7 @@ def render_action_plan(default):
             saved = None
             st.rerun()
     profile = f"{base.district} / {base.hectares:g} ha" + (f" / {village}" if village else "")
-    label_map = {"gross": "Gross crop revenue (INR/yr)", "cultivation": "Cultivation costs (INR/yr)",
+    label_map = {"pumping_cap_m3":"Pumping ceiling (m3/year)", "baseline_first_year":"Current rotation first-year net (INR)", "first_year_cash":"Option first-year net (INR)", "gross": "Gross crop revenue (INR/yr)", "cultivation": "Cultivation costs (INR/yr)",
                  "emi": "Monthly EMI (INR)", "annual_emi": "Annual EMI (INR)", "annual_cash": "Cash after debt (INR/yr)",
                  "stressed_cash": "Cash after downside and debt (INR/yr)", "npv": "Incremental equity NPV at 8% (INR)",
                  "payback": "Unlevered payback (years)", "roi_pct": "Unlevered ROI over comparison term (%)"}

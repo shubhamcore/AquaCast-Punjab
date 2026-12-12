@@ -44,7 +44,7 @@ ROLE_HELP = {
     "Farmer": "One farm, seen whole — water, crop, carbon, money.",
     "Farmer Phone": "The same advice, as it reaches a farmer who has no laptop.",
     "Climate Ops": "The portfolio view: where to intervene, and what it is worth.",
-    "Forecast Lab": "Modules A-F: the LSTM forecast and the aquifer model.",
+    "Forecast Lab": "Compare adaptive district forecasts, interval coverage and the original replay.",
 }
 
 st.set_page_config(page_title="AquaCast — Climate-Smart Farm Digital Twin",
@@ -79,6 +79,7 @@ with st.sidebar:
         unsafe_allow_html=True)
 
     st.caption("AquaCast 3.0 · Punjab farm decision support")
+    st.caption("Finals build · June–May farm cash flow")
 
 destination = st.navigation(list(pages.values()), position="sidebar", expanded=True)
 with st.sidebar:
