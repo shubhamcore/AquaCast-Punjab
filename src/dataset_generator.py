@@ -377,7 +377,7 @@ def gamma_lag_kernel(mean_lag_days: float, shape: float = 2.0,
 
 
 def compute_demand(df: pd.DataFrame, prior, scenario: Scenario,
-                   paddy_shift_days: int = 0) -> pd.DataFrame:
+                   paddy_shift_days: int = 0, calibration_as_of: str | None = None) -> pd.DataFrame:
     """
     FAO-56 crop water demand -> daily groundwater draft in MCM/day.
 
@@ -404,12 +404,16 @@ def compute_demand(df: pd.DataFrame, prior, scenario: Scenario,
     # normalise *per Rabi season* so each 01-Nov..30-Apr window integrates to the
     # calibrated seasonal draft (980 MCM), pro-rated for partial edge seasons.
     rabi_mask = ~np.isnan(dos)
+    fitted = (df.date <= pd.Timestamp(calibration_as_of)).to_numpy() if calibration_as_of else None
+    wheat_mean = net_irrig_w[fitted & rabi_mask].mean() if fitted is not None else 0
     wheat_demand = np.zeros_like(net_irrig_w)
     season_id = df.year.values + (df.doy.values >= RABI_START_DOY).astype(int)
     for sid in np.unique(season_id[rabi_mask]):
         m = rabi_mask & (season_id == sid)
         frac = m.sum() / float(WHEAT_STAGES["late_end"] + 1)
         tot = net_irrig_w[m].sum()
+        if fitted is not None:
+            tot = wheat_mean * m.sum()
         if tot > 0:
             wheat_demand[m] = net_irrig_w[m] * (prior.rabi_draft_mcm * frac / tot)
 
@@ -420,10 +424,13 @@ def compute_demand(df: pd.DataFrame, prior, scenario: Scenario,
     net_irrig_p = np.clip(etc_p - pe_p, 0, None)
     paddy_target_mcm = (PADDY_GW_DRAFT_MM / 1000.0) * prior.kharif_paddy_area_ha * 1e4 / 1e6
     paddy_demand = np.zeros_like(net_irrig_p)
+    paddy_mean = net_irrig_p[fitted & (kc_p > 0)].mean() if fitted is not None else 0
     for yr in np.unique(df.year.values):
         m = (kc_p > 0) & (df.year.values == yr)
         frac = m.sum() / float(PADDY_END_DOY - PADDY_START_DOY + 1)
         tot = net_irrig_p[m].sum()
+        if fitted is not None:
+            tot = paddy_mean * m.sum()
         if tot > 0:
             paddy_demand[m] = net_irrig_p[m] * (paddy_target_mcm * frac / tot)
 
@@ -573,7 +580,8 @@ def tune_recharge_scale(df: pd.DataFrame, prior, area_km2: float, scenario: Scen
 # ======================================================================================
 def build_dataset(district: str = "Sangrur", scenario: Scenario | None = None,
                   start: str = DATA_START, end: str = DATA_END, seed: int = SEED,
-                  verbose: bool = True, historical_fit: bool = False) -> tuple[pd.DataFrame, dict]:
+                  verbose: bool = True, historical_fit: bool = False,
+                  calibration_as_of: str | None = None) -> tuple[pd.DataFrame, dict]:
     """Build (and cache) the full daily dataset for one district."""
     scenario = scenario or Scenario()
     prior = get_prior(district)
@@ -585,7 +593,8 @@ def build_dataset(district: str = "Sangrur", scenario: Scenario | None = None,
         print(f"\n[Module 2b] Building hybrid time-series for {district} "
               f"({len(index)} days, {index[0].date()} -> {index[-1].date()})")
 
-    cm = fit_climate_model(verbose=verbose, as_of=end if historical_fit else None)
+    cutoff = min(str(end), calibration_as_of) if calibration_as_of else str(end)
+    cm = fit_climate_model(verbose=verbose, as_of=cutoff if historical_fit or calibration_as_of else None)
     rain, rain_src = composite_rainfall(index, cm, rng)
     tmax, tmin, temp_src = composite_temperature(index, cm, rng)
 
@@ -597,12 +606,13 @@ def build_dataset(district: str = "Sangrur", scenario: Scenario | None = None,
     })
     df["is_rabi"] = (~np.isnan(rabi_day_of_season(df.doy.values))).astype(int)
 
-    df = compute_demand(df, prior, scenario)
+    df = compute_demand(df, prior, scenario, calibration_as_of=calibration_as_of)
 
     obs = ti.load_groundwater_observations()
-    obs = obs.loc[obs.date <= pd.Timestamp(end)]
-    cal = calibrate(df, obs, prior, area_km2, scenario, verbose=verbose)
-    k = tune_recharge_scale(df, prior, area_km2, scenario,
+    obs = obs.loc[obs.date <= pd.Timestamp(cutoff)]
+    fit_frame = df.loc[df.date <= pd.Timestamp(cutoff)] if calibration_as_of else df
+    cal = calibrate(fit_frame, obs, prior, area_km2, scenario, verbose=verbose)
+    k = tune_recharge_scale(fit_frame, prior, area_km2, scenario,
                             cal["mean_lag_days"], prior.long_term_decline_m_per_yr)
     cal["recharge_scale"] = round(k, 3)
 
@@ -614,7 +624,8 @@ def build_dataset(district: str = "Sangrur", scenario: Scenario | None = None,
     end_level = prior.base_depth_2021_mbgl + prior.long_term_decline_m_per_yr * years
     h_end = df.cumulative_decline_m.values[-1]
     h0 = end_level - h_end
-    df["gw_level_mbgl"] = np.round(h0 + df.cumulative_decline_m.values, 3)
+    initial = prior.base_depth_2021_mbgl - df.cumulative_decline_m.iloc[0] if calibration_as_of else h0
+    df["gw_level_mbgl"] = np.round(initial + df.cumulative_decline_m.values, 3)
 
     # ---- model features ---------------------------------------------------------------
     df["rolling_7d_rainfall"] = df.rainfall_mm.rolling(7, min_periods=1).sum().round(2)

@@ -1,0 +1,419 @@
+{
+  "Sangrur": {
+    "per_horizon": {
+      "t+30": {
+        "LSTM": {
+          "n": 856,
+          "first_issue": "2024-02-29",
+          "last_issue": "2026-07-03",
+          "last_target": "2026-08-02",
+          "rmse_m": 0.1822144106337318,
+          "mae_m": 0.13424224984423022,
+          "r2": 0.6698413553761686,
+          "direction_match_pct": 83.06074766355141,
+          "validation_n": 64,
+          "empirical_radius_m": 0.04717610031366348,
+          "test_coverage_pct": 22.54672897196262
+        },
+        "Persistence": {
+          "n": 856,
+          "first_issue": "2024-02-29",
+          "last_issue": "2026-07-03",
+          "last_target": "2026-08-02",
+          "rmse_m": 0.20829029310356814,
+          "mae_m": 0.17329669830815814,
+          "r2": 0.56858494761525,
+          "direction_match_pct": 0.0
+        },
+        "Seasonal naive": {
+          "n": 856,
+          "first_issue": "2024-02-29",
+          "last_issue": "2026-07-03",
+          "last_target": "2026-08-02",
+          "rmse_m": 0.12240204608375857,
+          "mae_m": 0.08527562794465325,
+          "r2": 0.8510177301358846,
+          "direction_match_pct": 87.26635514018692
+        },
+        "Linear trend": {
+          "n": 856,
+          "first_issue": "2024-02-29",
+          "last_issue": "2026-07-03",
+          "last_target": "2026-08-02",
+          "rmse_m": 0.9639775602188465,
+          "mae_m": 0.854011511143449,
+          "r2": -8.240406573816804,
+          "direction_match_pct": 53.85514018691588
+        }
+      },
+      "t+60": {
+        "LSTM": {
+          "n": 856,
+          "first_issue": "2024-02-29",
+          "last_issue": "2026-07-03",
+          "last_target": "2026-09-01",
+          "rmse_m": 0.14881907001038885,
+          "mae_m": 0.11980078512123812,
+          "r2": 0.7895498804271699,
+          "direction_match_pct": 92.05607476635514,
+          "validation_n": 64,
+          "empirical_radius_m": 0.04843468964099884,
+          "test_coverage_pct": 24.182242990654206
+        },
+        "Persistence": {
+          "n": 856,
+          "first_issue": "2024-02-29",
+          "last_issue": "2026-07-03",
+          "last_target": "2026-09-01",
+          "rmse_m": 0.33866558984271666,
+          "mae_m": 0.2928038151743256,
+          "r2": -0.0898686217003033,
+          "direction_match_pct": 0.0
+        },
+        "Seasonal naive": {
+          "n": 856,
+          "first_issue": "2024-02-29",
+          "last_issue": "2026-07-03",
+          "last_target": "2026-09-01",
+          "rmse_m": 0.1123203619826831,
+          "mae_m": 0.07723473907157634,
+          "r2": 0.8801193764627704,
+          "direction_match_pct": 92.40654205607477
+        },
+        "Linear trend": {
+          "n": 856,
+          "first_issue": "2024-02-29",
+          "last_issue": "2026-07-03",
+          "last_target": "2026-09-01",
+          "rmse_m": 0.9812232458016634,
+          "mae_m": 0.8797762940665642,
+          "r2": -8.148874308194411,
+          "direction_match_pct": 60.86448598130841
+        }
+      },
+      "t+90": {
+        "LSTM": {
+          "n": 856,
+          "first_issue": "2024-02-29",
+          "last_issue": "2026-07-03",
+          "last_target": "2026-10-01",
+          "rmse_m": 0.1519052498257686,
+          "mae_m": 0.12445809726960191,
+          "r2": 0.7866842332966482,
+          "direction_match_pct": 96.02803738317756,
+          "validation_n": 64,
+          "empirical_radius_m": 0.05596845597028732,
+          "test_coverage_pct": 27.102803738317753
+        },
+        "Persistence": {
+          "n": 856,
+          "first_issue": "2024-02-29",
+          "last_issue": "2026-07-03",
+          "last_target": "2026-10-01",
+          "rmse_m": 0.44461481944955294,
+          "mae_m": 0.4065621169022868,
+          "r2": -0.8274489679467789,
+          "direction_match_pct": 0.0
+        },
+        "Seasonal naive": {
+          "n": 856,
+          "first_issue": "2024-02-29",
+          "last_issue": "2026-07-03",
+          "last_target": "2026-10-01",
+          "rmse_m": 0.11019704776601622,
+          "mae_m": 0.07577443650462355,
+          "r2": 0.8877419977364942,
+          "direction_match_pct": 96.72897196261682
+        },
+        "Linear trend": {
+          "n": 856,
+          "first_issue": "2024-02-29",
+          "last_issue": "2026-07-03",
+          "last_target": "2026-10-01",
+          "rmse_m": 0.9993082669271506,
+          "mae_m": 0.9030726380835894,
+          "r2": -8.231586645839899,
+          "direction_match_pct": 61.33177570093458
+        }
+      }
+    }
+  },
+  "Ludhiana": {
+    "per_horizon": {
+      "t+30": {
+        "LSTM": {
+          "n": 856,
+          "first_issue": "2024-02-29",
+          "last_issue": "2026-07-03",
+          "last_target": "2026-08-02",
+          "rmse_m": 0.16619709897070672,
+          "mae_m": 0.1213573857643598,
+          "r2": 0.7126487994256172,
+          "direction_match_pct": 83.41121495327103,
+          "validation_n": 64,
+          "empirical_radius_m": 0.04344535665586591,
+          "test_coverage_pct": 21.61214953271028
+        },
+        "Persistence": {
+          "n": 856,
+          "first_issue": "2024-02-29",
+          "last_issue": "2026-07-03",
+          "last_target": "2026-08-02",
+          "rmse_m": 0.20018812536930877,
+          "mae_m": 0.16537617562038423,
+          "r2": 0.5830895664151612,
+          "direction_match_pct": 0.0
+        },
+        "Seasonal naive": {
+          "n": 856,
+          "first_issue": "2024-02-29",
+          "last_issue": "2026-07-03",
+          "last_target": "2026-08-02",
+          "rmse_m": 0.1143959352223807,
+          "mae_m": 0.08890530337783224,
+          "r2": 0.8638595051763692,
+          "direction_match_pct": 84.34579439252336
+        },
+        "Linear trend": {
+          "n": 856,
+          "first_issue": "2024-02-29",
+          "last_issue": "2026-07-03",
+          "last_target": "2026-08-02",
+          "rmse_m": 0.9053805151642573,
+          "mae_m": 0.8006222258336214,
+          "r2": -7.527631516030569,
+          "direction_match_pct": 53.73831775700935
+        }
+      },
+      "t+60": {
+        "LSTM": {
+          "n": 856,
+          "first_issue": "2024-02-29",
+          "last_issue": "2026-07-03",
+          "last_target": "2026-09-01",
+          "rmse_m": 0.13636943551580757,
+          "mae_m": 0.10706283191271196,
+          "r2": 0.813206266594556,
+          "direction_match_pct": 94.27570093457945,
+          "validation_n": 64,
+          "empirical_radius_m": 0.05647896137088537,
+          "test_coverage_pct": 34.69626168224299
+        },
+        "Persistence": {
+          "n": 856,
+          "first_issue": "2024-02-29",
+          "last_issue": "2026-07-03",
+          "last_target": "2026-09-01",
+          "rmse_m": 0.32728331384195536,
+          "mae_m": 0.2825117679856822,
+          "r2": -0.075910001065288,
+          "direction_match_pct": 0.0
+        },
+        "Seasonal naive": {
+          "n": 856,
+          "first_issue": "2024-02-29",
+          "last_issue": "2026-07-03",
+          "last_target": "2026-09-01",
+          "rmse_m": 0.10754668073347795,
+          "mae_m": 0.08220775117408315,
+          "r2": 0.8838224432433202,
+          "direction_match_pct": 91.35514018691589
+        },
+        "Linear trend": {
+          "n": 856,
+          "first_issue": "2024-02-29",
+          "last_issue": "2026-07-03",
+          "last_target": "2026-09-01",
+          "rmse_m": 0.9206996732086268,
+          "mae_m": 0.823535180193225,
+          "r2": -7.51459890832432,
+          "direction_match_pct": 61.79906542056075
+        }
+      },
+      "t+90": {
+        "LSTM": {
+          "n": 856,
+          "first_issue": "2024-02-29",
+          "last_issue": "2026-07-03",
+          "last_target": "2026-10-01",
+          "rmse_m": 0.15136870156637178,
+          "mae_m": 0.12740225140679906,
+          "r2": 0.7747887588155056,
+          "direction_match_pct": 96.02803738317756,
+          "validation_n": 64,
+          "empirical_radius_m": 0.07953522214666009,
+          "test_coverage_pct": 33.177570093457945
+        },
+        "Persistence": {
+          "n": 856,
+          "first_issue": "2024-02-29",
+          "last_issue": "2026-07-03",
+          "last_target": "2026-10-01",
+          "rmse_m": 0.4302300052306117,
+          "mae_m": 0.3927875713403903,
+          "r2": -0.8193626908550067,
+          "direction_match_pct": 0.0
+        },
+        "Seasonal naive": {
+          "n": 856,
+          "first_issue": "2024-02-29",
+          "last_issue": "2026-07-03",
+          "last_target": "2026-10-01",
+          "rmse_m": 0.10591018445264895,
+          "mae_m": 0.08070530568964994,
+          "r2": 0.8897462571330254,
+          "direction_match_pct": 96.02803738317756
+        },
+        "Linear trend": {
+          "n": 856,
+          "first_issue": "2024-02-29",
+          "last_issue": "2026-07-03",
+          "last_target": "2026-10-01",
+          "rmse_m": 0.9368496393601414,
+          "mae_m": 0.8445228933855284,
+          "r2": -7.626957942328222,
+          "direction_match_pct": 64.13551401869158
+        }
+      }
+    }
+  },
+  "Moga": {
+    "per_horizon": {
+      "t+30": {
+        "LSTM": {
+          "n": 856,
+          "first_issue": "2024-02-29",
+          "last_issue": "2026-07-03",
+          "last_target": "2026-08-02",
+          "rmse_m": 0.198922158641422,
+          "mae_m": 0.14275791357428044,
+          "r2": 0.5880554681481265,
+          "direction_match_pct": 82.71028037383178,
+          "validation_n": 64,
+          "empirical_radius_m": 0.05148676689714193,
+          "test_coverage_pct": 23.714953271028037
+        },
+        "Persistence": {
+          "n": 856,
+          "first_issue": "2024-02-29",
+          "last_issue": "2026-07-03",
+          "last_target": "2026-08-02",
+          "rmse_m": 0.21059698888485942,
+          "mae_m": 0.17210866270639072,
+          "r2": 0.5382820802597257,
+          "direction_match_pct": 0.0
+        },
+        "Seasonal naive": {
+          "n": 856,
+          "first_issue": "2024-02-29",
+          "last_issue": "2026-07-03",
+          "last_target": "2026-08-02",
+          "rmse_m": 0.1875344400799231,
+          "mae_m": 0.15362248063743741,
+          "r2": 0.6338706978373586,
+          "direction_match_pct": 77.57009345794393
+        },
+        "Linear trend": {
+          "n": 856,
+          "first_issue": "2024-02-29",
+          "last_issue": "2026-07-03",
+          "last_target": "2026-08-02",
+          "rmse_m": 0.8143579385058547,
+          "mae_m": 0.7178958143780174,
+          "r2": -5.904036587123917,
+          "direction_match_pct": 54.90654205607477
+        }
+      },
+      "t+60": {
+        "LSTM": {
+          "n": 856,
+          "first_issue": "2024-02-29",
+          "last_issue": "2026-07-03",
+          "last_target": "2026-09-01",
+          "rmse_m": 0.16487480520618242,
+          "mae_m": 0.12991553622463317,
+          "r2": 0.7427377228860843,
+          "direction_match_pct": 92.05607476635514,
+          "validation_n": 64,
+          "empirical_radius_m": 0.05783803574740887,
+          "test_coverage_pct": 28.154205607476634
+        },
+        "Persistence": {
+          "n": 856,
+          "first_issue": "2024-02-29",
+          "last_issue": "2026-07-03",
+          "last_target": "2026-09-01",
+          "rmse_m": 0.3347173339376341,
+          "mae_m": 0.28848595038561203,
+          "r2": -0.060288194313001586,
+          "direction_match_pct": 0.0
+        },
+        "Seasonal naive": {
+          "n": 856,
+          "first_issue": "2024-02-29",
+          "last_issue": "2026-07-03",
+          "last_target": "2026-09-01",
+          "rmse_m": 0.17908481921166322,
+          "mae_m": 0.14827182913209513,
+          "r2": 0.6964815720485258,
+          "direction_match_pct": 84.81308411214953
+        },
+        "Linear trend": {
+          "n": 856,
+          "first_issue": "2024-02-29",
+          "last_issue": "2026-07-03",
+          "last_target": "2026-09-01",
+          "rmse_m": 0.8256042810708623,
+          "mae_m": 0.7363521008090259,
+          "r2": -5.450767526808431,
+          "direction_match_pct": 62.26635514018691
+        }
+      },
+      "t+90": {
+        "LSTM": {
+          "n": 856,
+          "first_issue": "2024-02-29",
+          "last_issue": "2026-07-03",
+          "last_target": "2026-10-01",
+          "rmse_m": 0.1439981389609822,
+          "mae_m": 0.11966018141987168,
+          "r2": 0.8134496335067714,
+          "direction_match_pct": 96.02803738317756,
+          "validation_n": 64,
+          "empirical_radius_m": 0.04805122781544924,
+          "test_coverage_pct": 21.144859813084114
+        },
+        "Persistence": {
+          "n": 856,
+          "first_issue": "2024-02-29",
+          "last_issue": "2026-07-03",
+          "last_target": "2026-10-01",
+          "rmse_m": 0.43439126088859725,
+          "mae_m": 0.4009543098596351,
+          "r2": -0.6976357292272912,
+          "direction_match_pct": 0.0
+        },
+        "Seasonal naive": {
+          "n": 856,
+          "first_issue": "2024-02-29",
+          "last_issue": "2026-07-03",
+          "last_target": "2026-10-01",
+          "rmse_m": 0.1811344042679723,
+          "mae_m": 0.14949009695137358,
+          "r2": 0.704821825768337,
+          "direction_match_pct": 93.22429906542055
+        },
+        "Linear trend": {
+          "n": 856,
+          "first_issue": "2024-02-29",
+          "last_issue": "2026-07-03",
+          "last_target": "2026-10-01",
+          "rmse_m": 0.8366608979375947,
+          "mae_m": 0.7512803560067192,
+          "r2": -5.297690199207514,
+          "direction_match_pct": 66.23831775700934
+        }
+      }
+    }
+  }
+}

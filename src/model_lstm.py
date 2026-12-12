@@ -359,8 +359,11 @@ def train_model(dfs, trend_rates=None, epochs: int = EPOCHS, verbose: bool = Tru
     if trend_rates is None:
         trend_rates = [0.0] * len(dfs)
     districts = districts or [str(d.district.iloc[0]) for d in dfs]
-    tr_dfs = [chronological_split(d)[0] for d in dfs]
+    validation_start = "2023-06-01"
+    tr_dfs = [d[d.date < validation_start].copy() for d in dfs]
+    va_dfs = [d[(d.date >= validation_start) & (d.date <= TRAIN_END)].copy() for d in dfs]
     Xtr, Ytr, btr, itr, ttr, rtr = _pool(tr_dfs, trend_rates)
+    Xval, Yval, *_ = _pool(va_dfs, trend_rates)
 
     x_mean = Xtr.reshape(-1, Xtr.shape[-1]).mean(0)
     x_std = Xtr.reshape(-1, Xtr.shape[-1]).std(0) + 1e-8
@@ -370,16 +373,9 @@ def train_model(dfs, trend_rates=None, epochs: int = EPOCHS, verbose: bool = Tru
     Xtr_s = sc(Xtr, x_mean, x_std)
     Ytr_s = (Ytr - y_mean) / y_std
 
-    # Internal validation: a *random* 15 % hold-out. The residual target is
-    # stationary by construction, so a random split gives a far more reliable
-    # early-stopping signal than a chronological tail (which is only ~100
-    # sequences and biased towards one phase of the seasonal cycle).
-    rng = np.random.default_rng(seed)
-    perm = rng.permutation(len(Xtr_s))
-    k = max(int(len(Xtr_s) * 0.85), 10)
-    fit_i, va_i = perm[:k], perm[k:]
-    Xfit, Yfit = Xtr_s[fit_i], Ytr_s[fit_i]
-    Xva, Yva = Xtr_s[va_i], Ytr_s[va_i]
+    # Build whole windows inside each block so neither inputs nor targets cross a split.
+    Xfit, Yfit = Xtr_s, Ytr_s
+    Xva, Yva = sc(Xval, x_mean, x_std), sc(Yval, y_mean, y_std)
 
     net = AquiferLSTM(input_dim=Xtr.shape[-1])
     if verbose:
@@ -398,6 +394,8 @@ def train_model(dfs, trend_rates=None, epochs: int = EPOCHS, verbose: bool = Tru
                            features=list(FEATURES), channels=list(CHANNELS),
                            calendar_encoding=bool(CALENDAR_ENCODING),
                            seed=seed, epochs_requested=epochs,
+                           validation_start=validation_start, validation_end=TRAIN_END,
+                           evaluation_target="reconstructed district groundwater",
                            districts=list(districts),
                            trend_rates_m_per_day=[float(r) for r in trend_rates]))
     if verbose:

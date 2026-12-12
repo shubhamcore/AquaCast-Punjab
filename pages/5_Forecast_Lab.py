@@ -144,7 +144,7 @@ def rate_for(district: str) -> float:
 
 @st.cache_data(show_spinner=False, ttl=600)
 def forecast_for(district: str, scenario_name: str, mc: int):
-    """Run the LSTM on the latest 60-day window with MC-dropout uncertainty."""
+    """Run the LSTM on the latest 60-day window with Provider-specific intervals."""
     df = _data(district)
     res = _model()
     out = {}
@@ -189,7 +189,9 @@ with st.sidebar:
       <div style="font-size:.72rem;color:#7FA7C4">AI Aquifer Intelligence</div>
     </div>""", unsafe_allow_html=True)
 
+    from src.adaptive import MODES, history, issue_forecast, evidence
     district = st.selectbox("📍 District", DISTRICTS, index=0)
+    provider = st.selectbox("Forecast provider", MODES)
     st.caption("Historical replay through 2 October 2026. RMSE is scored against the reconstructed district series. Well locations are mapped separately.")
     horizon = st.select_slider("🎯 Forecast horizon", options=[30, 60, 90], value=90,
                                format_func=lambda v: f"{v} days")
@@ -214,7 +216,7 @@ with st.sidebar:
     mc = st.slider("MC-dropout passes (uncertainty)", 0, 120, MC_DROPOUT_PASSES, 20)
 
 prior = get_prior(district)
-df = _data(district)
+df = _data(district) if provider == "Historical replay" else history(district).copy()
 df["date"] = pd.to_datetime(df.date)
 AS_OF = pd.Timestamp(df.date.max())
 model_ready = _model_ready()
@@ -225,13 +227,11 @@ model_ready = _model_ready()
 st.markdown(f"""
 <div class="hero">
   <h1>💧 Project AquaCast &nbsp;·&nbsp; AI Aquifer Intelligence &amp; Agro-Advisory</h1>
-  <p>Hyper-local groundwater depletion forecasting for Punjab's Rabi wheat — satellite
-     crop demand × climate stress × hydrological telemetry, turned into irrigation quotas
-     and water-risk signals for farmers and lenders.</p>
+  <p>Compare reconstructed groundwater outlooks across three Punjab districts. Explore how rainfall, crop choices and pumping assumptions change a planning scenario.</p>
   <div style="margin-top:10px">
-    <span class="badge" style="background:rgba(14,165,233,.20);color:#7DD3FC">PyTorch LSTM · 30/60/90 d</span>
-    <span class="badge" style="background:rgba(34,197,94,.18);color:#86EFAC">MC-dropout uncertainty</span>
-    <span class="badge" style="background:rgba(139,92,246,.20);color:#C4B5FD">India-WRIS + CGWB ground truth</span>
+    <span class="badge" style="background:rgba(14,165,233,.20);color:#7DD3FC">30/60/90-day outlook</span>
+    <span class="badge" style="background:rgba(34,197,94,.18);color:#86EFAC">Provider-specific intervals</span>
+    <span class="badge" style="background:rgba(139,92,246,.20);color:#C4B5FD">Reconstructed district replay</span>
     <span class="badge" style="background:rgba(245,158,11,.18);color:#FCD34D">Sankalp · Climate-Smart Agriculture</span>
   </div>
 </div>""", unsafe_allow_html=True)
@@ -240,7 +240,30 @@ if not model_ready:
     st.error("Model weights not found. Run `python run_pipeline.py` first to train the LSTM.")
     st.stop()
 
-fc = forecast_for(district, scen_name, mc)
+def active_forecast(name):
+    if provider == "Historical replay":
+        return forecast_for(name, scen_name, mc)
+    rows = issue_forecast(name, provider)
+    reference = pd.Timestamp(rows[0]["reference"])
+    return dict(mean=np.array([v["point"] for v in rows]),
+                std=np.array([v["radius"]/1.96 for v in rows]), issue=reference,
+                targets=[reference + pd.Timedelta(days=v["horizon"]) for v in rows])
+
+fc = active_forecast(district)
+if provider == "Historical replay":
+    st.caption("Original checkpoint · historical reconstruction · dropout spread has no verified coverage.")
+else:
+    active_row = issue_forecast(district, provider)[list(HORIZONS).index(horizon)]
+    st.info(f"{active_row['model']} · reference {active_row['reference']} · data {active_row['data_version']} · v3.0. "
+            f"Outer evaluation coverage {active_row['coverage']:.1f}% for a {2*active_row['radius']:.2f} m wide interval. "
+            f"Scored against reconstructed district depths. Generated {active_row['generated']}.")
+    fold = evidence()[district][str(horizon)][-1]
+    diag = fold["candidates"][active_row["model"]]
+    st.caption(f"90% calibration target · {fold['calibration_n']} calibration origins during {fold['periods'][1]} to before {fold['periods'][2]}. Evaluated on {diag['n']} overlapping origins {fold['first_issue']} to {fold['last_issue']}, through target {fold['last_target']}. Tomorrow's coverage can differ.")
+    if active_row["coverage"] < 80:
+        st.warning("Weak interval coverage on the historical test. Verify a recent field reading before considering increased pumping.")
+    if provider == "Model comparison":
+        st.dataframe(pd.DataFrame(evidence()[district][str(horizon)][-1]["candidates"]).T)
 if fc is None:
     st.error("Could not load model weights.")
     st.stop()
@@ -343,7 +366,7 @@ with T1:
           <div class="val" style="color:{z['colour']}">{forecast_level:.2f}
             <span style="font-size:.9rem;color:#8FA6BF">m bgl</span></div>
           <div class="sub"><span class="{'dg' if delta>0 else 'ok'}">{delta:+.2f} m</span>
-          vs today &nbsp;·&nbsp; 95% band
+          vs reference &nbsp;·&nbsp; model range
           {adv.lower_mbgl:.2f}–{adv.upper_mbgl:.2f} m<br>{adv.target_date}</div></div>""",
                     unsafe_allow_html=True)
     with c3:
@@ -438,6 +461,7 @@ with T1:
 # TAB 2
 # --------------------------------------------------------------------------------------
 with T2:
+    st.caption("Well depth bands are AquaCast model thresholds. Official CGWB resource categories use extraction and recharge assessments.")
     wells = build_well_table(district, df, horizon_level=forecast_level,
                              horizon_delta=adv.predicted_delta_m)
     blocks = block_summary(wells)
@@ -623,8 +647,8 @@ with T3:
     port = {}
     for dd in DISTRICTS:
         try:
-            ddf = _data(dd)
-            ff = forecast_for(dd, scen_name, 0)
+            ddf = _data(dd) if provider == "Historical replay" else history(dd).copy()
+            ff = active_forecast(dd)
             if ff is None:
                 continue
             a = build_advisory(ddf, dd, ff, horizon, scen_live,
@@ -725,11 +749,16 @@ with T3:
 # --------------------------------------------------------------------------------------
 with T4:
     st.markdown("### 🔬 Model Lab — how good is it, really?")
+    from src.data_quality import render_data_quality
+    with st.expander("Data provenance, validation and weather"):
+        render_data_quality(district, df, _obs(), _model().config)
+    st.markdown("#### Archived replay checkpoint diagnostics")
+    legacy_df = _data(district)
     ev = test_evaluation(district)
     res = _model()
     metrics_all = None
     try:
-        metrics_all = evaluate(res, df)
+        metrics_all = evaluate(res, legacy_df)
     except Exception as exc:
         st.warning(f"Evaluation failed: {exc}")
 
@@ -767,7 +796,7 @@ with T4:
             st.plotly_chart(viz.history_chart(res.history), width='stretch')
         with t2:
             if ev is not None:
-                st.plotly_chart(viz.validation_chart(df, ev["issue"], ev["y_true"],
+                st.plotly_chart(viz.validation_chart(legacy_df, ev["issue"], ev["y_true"],
                                                      ev["y_pred"], horizon, j),
                                 width='stretch')
                 st.plotly_chart(viz.scatter_skill(ev["y_true"][:, j], ev["y_pred"][:, j],
@@ -776,18 +805,18 @@ with T4:
     st.markdown('<hr class="sep">', unsafe_allow_html=True)
     x1, x2 = st.columns(2)
     with x1:
-        imp = permutation_importance(res, df, n_repeats=3)
+        imp = permutation_importance(res, legacy_df, n_repeats=3)
         st.plotly_chart(viz.importance_chart(imp), width='stretch')
     with x2:
         try:
-            sal = input_saliency(res, df)
+            sal = input_saliency(res, legacy_df)
             st.plotly_chart(viz.saliency_chart(sal, f"t+{horizon}"), width='stretch')
         except Exception as exc:
             st.info(f"Saliency unavailable: {exc}")
 
     if st.button("🏁 Run model benchmark (LSTM vs GRU vs linear vs persistence)"):
         with st.spinner("Training comparison models…"):
-            bm = benchmark(res, df, quick=True, verbose=False)
+            bm = benchmark(res, legacy_df, quick=True, verbose=False)
         st.plotly_chart(viz.benchmark_bar(bm), width='stretch')
         st.dataframe(bm, hide_index=True, width='stretch')
 

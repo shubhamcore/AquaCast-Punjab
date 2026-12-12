@@ -1,0 +1,132 @@
+[
+  {
+    "station": "Akbar pur m",
+    "n": 1,
+    "first": "2022-05-20",
+    "last": "2022-05-20",
+    "depth_min_m": 28.0,
+    "depth_max_m": 28.0,
+    "outer_exact_pairs": {
+      "30": 0,
+      "60": 0,
+      "90": 0
+    }
+  },
+  {
+    "station": "Badrukhan (m)",
+    "n": 10,
+    "first": "2021-01-10",
+    "last": "2024-01-01",
+    "depth_min_m": 38.98,
+    "depth_max_m": 44.71,
+    "outer_exact_pairs": {
+      "30": 0,
+      "60": 0,
+      "90": 0
+    }
+  },
+  {
+    "station": "Bagarian-pz",
+    "n": 4,
+    "first": "2021-01-10",
+    "last": "2022-11-01",
+    "depth_min_m": 32.45,
+    "depth_max_m": 34.06,
+    "outer_exact_pairs": {
+      "30": 0,
+      "60": 0,
+      "90": 0
+    }
+  },
+  {
+    "station": "Bakshiwala-pz",
+    "n": 2,
+    "first": "2022-05-20",
+    "last": "2022-08-20",
+    "depth_min_m": 38.36,
+    "depth_max_m": 39.97,
+    "outer_exact_pairs": {
+      "30": 0,
+      "60": 0,
+      "90": 0
+    }
+  },
+  {
+    "station": "Banbhaura-pz",
+    "n": 2,
+    "first": "2022-05-20",
+    "last": "2022-08-20",
+    "depth_min_m": 30.68000030517578,
+    "depth_max_m": 33.52000045776367,
+    "outer_exact_pairs": {
+      "30": 0,
+      "60": 0,
+      "90": 0
+    }
+  },
+  {
+    "station": "Baurhai khurd d",
+    "n": 4,
+    "first": "2023-01-01",
+    "last": "2024-01-01",
+    "depth_min_m": 29.350000381469727,
+    "depth_max_m": 31.899999618530273,
+    "outer_exact_pairs": {
+      "30": 0,
+      "60": 0,
+      "90": 0
+    }
+  },
+  {
+    "station": "Baurhai khurd m",
+    "n": 2,
+    "first": "2023-01-01",
+    "last": "2023-06-01",
+    "depth_min_m": 29.459999084472656,
+    "depth_max_m": 31.510000228881836,
+    "outer_exact_pairs": {
+      "30": 0,
+      "60": 0,
+      "90": 0
+    }
+  },
+  {
+    "station": "Baurhai khurd s",
+    "n": 4,
+    "first": "2023-01-01",
+    "last": "2024-01-01",
+    "depth_min_m": 28.65999984741211,
+    "depth_max_m": 31.43000030517578,
+    "outer_exact_pairs": {
+      "30": 0,
+      "60": 0,
+      "90": 0
+    }
+  },
+  {
+    "station": "Khanouri kalan-pz",
+    "n": 1,
+    "first": "2022-05-20",
+    "last": "2022-05-20",
+    "depth_min_m": 41.20000076293945,
+    "depth_max_m": 41.20000076293945,
+    "outer_exact_pairs": {
+      "30": 0,
+      "60": 0,
+      "90": 0
+    }
+  },
+  {
+    "station": "Manjhi gp",
+    "n": 1,
+    "first": "2022-11-01",
+    "last": "2022-11-01",
+    "depth_min_m": 38.54999923706055,
+    "depth_max_m": 38.54999923706055,
+    "outer_exact_pairs": {
+      "30": 0,
+      "60": 0,
+      "90": 0
+    }
+  }
+]

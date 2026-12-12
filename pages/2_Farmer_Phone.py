@@ -22,6 +22,8 @@ message locally and shows the delivery states that a real integration would
 produce. See README §"Prototype vs Production Architecture".
 """
 from __future__ import annotations
+from urllib.parse import quote
+import json
 
 import sys
 from pathlib import Path
@@ -262,33 +264,52 @@ st.markdown(PHONE_CSS, unsafe_allow_html=True)
 
 c = st.columns([1, 1, 1, 1])
 with c[0]:
+    applied = st.session_state.get("applied_action_plan")
+    profile = applied["base"] if applied else {}
     district = st.selectbox("District", DISTRICTS,
-                            index=DISTRICTS.index("Sangrur")
-                            if "Sangrur" in DISTRICTS else 0)
+                            index=DISTRICTS.index(profile.get("district", "Sangrur")))
 with c[1]:
-    hectares = st.slider("Land (ha)", 0.5, 10.0, 2.0, 0.5)
+    hectares = st.slider("Land (ha)", 0.5, 10.0, profile.get("hectares", 2.0), 0.5)
 with c[2]:
     lang = st.selectbox("Language", ["en", "hi", "pa"], index=2,
                         format_func=lambda k: {"en": "English", "hi": "हिंदी",
                                                "pa": "ਪੰਜਾਬੀ"}[k])
 with c[3]:
-    farmer = st.text_input("Farmer name", "Baldev Singh")
+    farmer = st.text_input("Farmer name (optional)", max_chars=60)
 
 screen = st.radio("Screen", ["WhatsApp", "Home"], horizontal=True)
 st.markdown('<hr class="ac-rule">', unsafe_allow_html=True)
 
 with st.spinner("Computing advisory…"):
     base = baseline(district, hectares)
-    selected = st.session_state.get("selected_farm_plan")
-    use_selected = selected and st.checkbox("Use the crop mix and methods from Climate Twin", value=True)
+    use_selected = applied and (district, hectares) == (profile["district"], profile["hectares"])
     if use_selected:
         from src.farm_twin import FarmScenario
-        proposed = FarmScenario(**{**selected, "district": district, "hectares": hectares})
+        base = FarmScenario(**profile)
+        proposed = FarmScenario(**applied["plan"])
+        st.caption(f"Applied plan {applied['id']}")
     else:
-        proposed = optimize(base, "balanced").best
-    terms = st.session_state.get("finance_inputs", {}) if use_selected else {}
-    pkg = build_package(base, proposed, **terms)
-    msg = _message(farmer, base, proposed, lang)
+        proposed = base
+        twin = st.session_state.get("selected_farm_plan")
+        if twin and (twin["district"], twin["hectares"]) == (district, hectares):
+            if st.checkbox("Preview manual Climate Twin scenario"):
+                from src.farm_twin import FarmScenario
+                proposed = FarmScenario(**twin)
+                st.caption("Manual comparison from Climate Twin. Check affordability before applying.")
+        if proposed is base:
+            st.info("Showing the current farm. Apply a matching Smart Action Plan for a transition advisory.")
+    suffix = ""
+    if use_selected:
+        from types import SimpleNamespace
+        fin = applied["finance"]
+        pkg = SimpleNamespace(gross_capex_inr=fin["capex"],subsidy_inr=fin["subsidy"],loan_inr=fin["principal"],
+                              rate_pct=applied["terms"]["annual_rate"],emi_inr=fin["emi"],own_contribution_inr=fin["down"])
+        first,annual = {"en":("First year","Annual after debt"),"hi":("पहला साल","कर्ज के बाद सालाना"),"pa":("ਪਹਿਲਾ ਸਾਲ","ਕਰਜ਼ੇ ਤੋਂ ਬਾਅਦ ਸਾਲਾਨਾ")}[lang]
+        suffix = f"\n{applied['id']} · {first} ₹{fin['first_year_cash']:,.0f} · {annual} ₹{fin['annual_cash']:,.0f} · EMI ₹{fin['emi']:,.0f}/mo"
+    else:
+        pkg = build_package(base,proposed)
+    msg = _message(farmer, base, proposed, lang) + suffix
+    share_message = _message("",base,proposed,lang) + suffix
 
 l, r = st.columns([1.05, 1], gap="large")
 with l:
@@ -312,6 +333,35 @@ with r:
 
     st.markdown("#### Message payload")
     st.code(msg, language="markdown")
+    st.caption("Copy the message above or open WhatsApp to choose a recipient. Automatic delivery is unconfigured.")
+    st.link_button("Share to WhatsApp", f"https://wa.me/?text={quote(share_message)}")
+    short_message = {"en": "Annual pumping", "hi": "सालाना भूजल निकासी", "pa": "ਸਾਲਾਨਾ ਭੂਜਲ ਨਿਕਾਸੀ"}[lang]
+    sms = f"AquaCast {district}: {short_message} {evaluate(proposed).gw_draft_m3:,.0f} m³." + suffix
+    st.download_button("Download SMS message", sms, "aquacast-sms.txt", "text/plain")
+    with st.expander("Listen using this device"):
+        from streamlit.components.v1 import html
+        speech = json.dumps(share_message).replace("<", "\\u003c")
+        speech_lang = {"en": "en-IN", "hi": "hi-IN", "pa": "pa-IN"}[lang]
+        html(f"""
+            <button id="speak" type="button">Read the advisory aloud</button>
+            <span id="status" role="status"></span>
+            <script>
+            document.getElementById("speak").onclick = () => {{
+                const message = new SpeechSynthesisUtterance({speech});
+                const language = '{speech_lang}';
+                const voice = speechSynthesis.getVoices().find(v =>
+                    v.localService && v.lang.toLowerCase().split('-')[0] === language.split('-')[0]);
+                if (!voice) {{
+                    document.getElementById("status").textContent =
+                        " Install a local device voice for this language to listen.";
+                    return;
+                }}
+                message.voice = voice;
+                speechSynthesis.cancel();
+                speechSynthesis.speak(message);
+            }};
+            </script>
+        """, height=55)
 
     st.markdown("#### Planned production integrations")
     for k, v in [

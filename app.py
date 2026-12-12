@@ -16,7 +16,7 @@ Destination      What it is
 ===============  =========================================================
 Farmer           The planning console: eight tabs from overview to advisor
 Farmer Phone     The same advice as a WhatsApp message on a real handset
-Climate Ops      The lender / administrator console across 23 districts
+Climate Ops      Regional planning views for the three-district pilot
 Forecast Lab     Modules A-F — the original AquaCast forecasting platform
 ===============  =========================================================
 
@@ -78,7 +78,7 @@ with st.sidebar:
         f'FORECAST · SIMULATE · OPTIMIZE · FINANCE · VERIFY</div>',
         unsafe_allow_html=True)
 
-    st.caption("Climate-Smart Farm Digital Twin")
+    st.caption("AquaCast 3.0 · Punjab farm decision support")
 
 destination = st.navigation(list(pages.values()), position="sidebar", expanded=True)
 with st.sidebar:

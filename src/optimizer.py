@@ -36,13 +36,13 @@ on the transition year. See README §"Prototype vs Production Architecture".
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 import numpy as np
 import pandas as pd
 
 from .crop_library import CROPS
-from .farm_twin import (FarmScenario, evaluate, linear_coefficients, risk_band,
+from .farm_twin import (FarmScenario, evaluate, linear_coefficients,
                         SEASON_ORDER, season_of, ZAID_MAX_SHARE, summer_capacity)
 from .carbon import IRRIGATION_LABELS, RESIDUE_PATHS
 
@@ -226,7 +226,6 @@ def optimize(base: FarmScenario, mode: str = "balanced",
     """
     mat, share_rows = candidate_allocations(grid_step)
     frame = []
-    feasible_irr = []
 
     # ---- feasibility ---------------------------------------------------
     # (a) an empty farm "saves" all the water and emits nothing; it is not a
@@ -261,22 +260,16 @@ def optimize(base: FarmScenario, mode: str = "balanced",
                                irrigation=irr, residue=res, canal=base.canal,
                                rainfall=base.rainfall,
                                transplant_shift_days=base.transplant_shift_days)
+            scn = replace(scn, soil=base.soil, maize_price_inr_t=base.maize_price_inr_t, weather_delta_mm=base.weather_delta_mm)
             coef = linear_coefficients(scn)
             s = _score_block(mat_f, base.hectares, coef)
             s["risk"] = _risk(s, base.rainfall)
             ok = mask[irr]
-            for m, v in s.items():
-                v = np.where(ok, v, np.nan)
-                frame.append(pd.DataFrame({"irrigation": irr, "residue": res,
-                                           "idx": np.arange(len(mat_f)), m: v}))
-            feasible_irr.append(ok)
+            frame.append(pd.DataFrame({"irrigation": irr, "residue": res,
+                                       "idx": np.flatnonzero(ok),
+                                       **{m: values[ok] for m, values in s.items()}}))
 
-    plans = pd.concat(frame, ignore_index=True)
-    # pivot the per-(irr,res,idx) rows back into one row per plan
-    keys = ["irrigation", "residue", "idx"]
-    value_cols = [c for c in plans.columns if c not in keys]
-    plans = plans.groupby(keys, sort=False)[value_cols].first().reset_index()
-    plans = plans.dropna(subset=["income_inr", "gw_m3"]).reset_index(drop=True)
+    plans = pd.concat(frame, ignore_index=True) if frame else pd.DataFrame()
     if plans.empty:                       # pragma: no cover - defensive
         raise RuntimeError("No feasible plan survived the constraints.")
 
@@ -321,8 +314,9 @@ def optimize(base: FarmScenario, mode: str = "balanced",
                             canal=base.canal, rainfall=base.rainfall,
                             transplant_shift_days=base.transplant_shift_days)
 
+    best = replace(best, soil=base.soil, maize_price_inr_t=base.maize_price_inr_t, weather_delta_mm=base.weather_delta_mm)
     best_out = evaluate(best)
-    base_out = evaluate(base_scn)
+    base_out = evaluate(base)
     invested = (IRRIGATION_CAPEX_INR_PER_HA.get(str(top["irrigation"]), 0.0)
                 * base.hectares
                 + RESIDUE_CAPEX_INR_PER_HA.get(str(top["residue"]), 0.0)

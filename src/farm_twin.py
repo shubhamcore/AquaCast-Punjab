@@ -68,7 +68,7 @@ from .dataset_generator import (RAIN_RECHARGE_MONSOON, RAIN_RECHARGE_NONMONSOON,
                                 RETURN_FLOW_FRACTION)
 
 MONSOON_SHARE_OF_RAIN = 0.78
-RAINFALL_SCENARIOS = {"normal": 1.00, "-10%": 0.90, "-20%": 0.80, "+10%": 1.10}
+RAINFALL_SCENARIOS = {"normal": 1.00, "-10%": 0.90, "-20%": 0.80, "-40%": 0.60, "delayed": 1.0, "+10%": 1.10}
 CANAL_SCENARIOS = {"low": 0.60, "normal": 1.00, "high": 1.35}
 RESIDUE_SCENARIOS = ("burn", "incorporate", "mulch", "collect", "bioenergy")
 
@@ -132,6 +132,17 @@ class FarmScenario:
     canal: str = "normal"
     rainfall: str = "normal"
     transplant_shift_days: int = 0
+
+    soil: str = "loam"
+    maize_price_inr_t: float | None = None
+    weather_delta_mm: float = 0.0
+
+    def __post_init__(self):
+        if not np.isfinite(self.hectares) or self.hectares <= 0:
+            raise ValueError("Area must be positive and finite.")
+        if any(k not in CROPS or not np.isfinite(v) or v < 0 for k,v in self.allocation.items()):
+            raise ValueError("Invalid crop allocation.")
+        self.allocation = {k: area/self.hectares for k,area in self.areas_ha().items()}
 
     def areas_ha(self) -> dict[str, float]:
         """
@@ -233,6 +244,28 @@ def _recharge_m3(scn: FarmScenario) -> float:
 
 
 # ---------------------------------------------------------------------------
+def reference_field_need(scn, key, canal_share):
+    """Incremental root-zone rain relative to the calibrated normal-season irrigation baseline."""
+    crop = CROPS[key]
+    season = season_of(key)
+    fractions = {"Kharif": .75, "Rabi": .18, "Zaid": .07}
+    normal_mm = 600 * fractions.get(season, 0)
+    change = normal_mm * (RAINFALL_SCENARIOS[scn.rainfall] - 1)
+    if scn.rainfall == "delayed" and season == "Kharif":
+        change -= 45  # assumed early-season shortfall, later rain cannot undo earlier irrigation
+    if season == "Kharif":
+        change += scn.weather_delta_mm
+    retention = {"sandy": .45, "loam": .60, "clay": .70}[scn.soil]
+    return max(0, crop.water_m3_ha / max(1-canal_share, .15) - change * retention * 10)
+
+
+def crop_gross(scn, key):
+    crop = CROPS[key]
+    if key == "maize" and scn.maize_price_inr_t is not None:
+        return scn.maize_price_inr_t * crop.yield_t_ha
+    return crop.gross_inr_ha
+
+
 def evaluate(scn: FarmScenario) -> FarmOutcome:
     prior = get_prior(scn.district)
     canal_share = float(getattr(prior, "canal_share_pct", 0.0) or 0.0) / 100.0
@@ -248,7 +281,7 @@ def evaluate(scn: FarmScenario) -> FarmOutcome:
     rows = []
     for k, ha in areas.items():
         c: CropSpec = CROPS[k]
-        field_m3_ha = c.water_m3_ha / max(1.0 - canal_share, 0.15)
+        field_m3_ha = reference_field_need(scn, k, canal_share)
         f_shift = tf if k == "paddy" else 1.0
         # residue mulch keeps moisture in the soil, cutting the next irrigation
         f_res = 1.0 - (0.08 if scn.residue in ("incorporate", "mulch") else 0.0)
@@ -262,8 +295,7 @@ def evaluate(scn: FarmScenario) -> FarmOutcome:
                             "Groundwater (m³)": round(gw),
                             "Net ₹": round(c.net_return_inr_ha * ha),
                             "₹/m³": round(c.water_productivity_inr_m3, 1)}))
-    per_crop = (pd.DataFrame(rows).sort_values("Area (ha)", ascending=False)
-                if rows else pd.DataFrame())
+    row_by_crop = {row["Crop"]: row for row in rows}
 
     area_m2 = scn.hectares * 1e4
     recharge = _recharge_m3(scn)
@@ -283,7 +315,13 @@ def evaluate(scn: FarmScenario) -> FarmOutcome:
         yf = paddy_yield_factor if k == "paddy" else 1.0
         yield_t += c.yield_t_ha * yf * ha
         # yield loss hits gross revenue; costs are already sunk
-        crop_income += (c.net_return_inr_ha + (yf - 1.0) * c.gross_inr_ha) * ha
+        net_crop = (c.net_return_inr_ha + yf * crop_gross(scn, k) - c.gross_inr_ha) * ha
+        crop_income += net_crop
+        row = row_by_crop[c.label]
+        row["Net ₹"] = round(net_crop)
+        row["₹/m³"] = round(net_crop/max(row["Groundwater (m³)"],1),1)
+    per_crop = (pd.DataFrame(rows).sort_values("Area (ha)",ascending=False)
+                if rows else pd.DataFrame())
 
     cd = rotation_carbon(areas, lift_m=lift, residue_path=scn.residue,
                          irrigation_mode=scn.irrigation)
@@ -366,7 +404,7 @@ def linear_coefficients(scn: FarmScenario) -> dict:
     out = {}
     for k, c in CROPS.items():
         fav = 1.0 - (rp["water_saving_pct"] / 100.0) if k == "paddy" else 1.0
-        field_ha = (c.water_m3_ha / max(1.0 - canal_share, 0.15)
+        field_ha = (reference_field_need(scn, k, canal_share)
                     * irrig_factor * (tf if k == "paddy" else 1.0) * f_res * fav)
         gw_ha = field_ha * (1.0 - canal_share_eff)
         co2_ha = crop_carbon(k, lift, scn.residue, irrigation_mode=scn.irrigation).net_t_ha
@@ -374,7 +412,7 @@ def linear_coefficients(scn: FarmScenario) -> dict:
             water_m3=field_ha, gw_m3=gw_ha,
             depletion_m=gw_ha * (1.0 - RETURN_FLOW_FRACTION) / max(area_m2 * sy, 1.0),
             yield_t=c.yield_t_ha,
-            income_inr=(c.net_return_inr_ha + _residue_net_per_ha(k, rp)),
+            income_inr=(c.net_return_inr_ha + crop_gross(scn, k) - c.gross_inr_ha + _residue_net_per_ha(k, rp)),
             co2e_t=co2_ha,
             residue_burned_t=(c.residue_burned_t_ha if scn.residue == "burn" else 0.0),
             residue_t=c.residue_t_ha,

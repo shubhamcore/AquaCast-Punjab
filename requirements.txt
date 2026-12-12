@@ -33,3 +33,4 @@ gdown>=5.1          # optional: re-pull the Drive dataset
 python-pptx>=1.0
 matplotlib>=3.8
 pyarrow>=15
+reportlab>=4.4,<5

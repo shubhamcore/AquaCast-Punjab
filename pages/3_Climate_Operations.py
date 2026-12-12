@@ -73,11 +73,15 @@ def _optimise_all(district: str, hectares: float, mode: str):
 df = _district_table()
 
 st.markdown("## 🏛️ Climate Operations")
+applied = st.session_state.get("applied_action_plan")
+if applied:
+    with st.expander("Applied farm case · separate from district portfolio"):
+        f = applied["finance"]
+        st.write(f"{applied['id']} · {applied['plan']['district']} · {applied['plan']['hectares']:g} ha · First-year net INR {f['first_year_cash']:,.0f} · EMI INR {f['emi']:,.0f}/month")
+        st.caption("District rollout figures use illustrative portfolio assumptions.")
 st.markdown(
-    f'<div class="ac-muted">Portfolio view across {len(df)} Punjab districts. '
-    f'Groundwater levels, decline rates, credit risk and the modelled climate '
-    f'footprint of the default paddy–wheat rotation — all computed from the '
-    f'calibrated model, not sampled from a synthetic portfolio.</div>',
+    f'<div class="ac-muted">Punjab pilot · {len(df)} districts. Climate and portfolio figures '
+    f'use district priors and illustrative assumptions. Risk scores are scenario indicators.</div>',
     unsafe_allow_html=True)
 
 T = st.tabs(["Regional Overview", "Water Risk", "Crop Patterns",
@@ -86,9 +90,12 @@ T = st.tabs(["Regional Overview", "Water Risk", "Crop Patterns",
 
 # ===========================================================================
 with T[0]:
+    st.download_button("Download regional policy data", df.drop(columns=["_depletion_2ha", "_co2_2ha"])
+                       .assign(Basis="District priors and illustrative portfolio assumptions").to_csv(index=False),
+                       "aquacast-pilot-policy-data.csv", "text/csv")
     a1, a2, a3, a4 = st.columns(4)
     with a1:
-        ui.kpi("Districts", f"{len(df)}", "Punjab, all in scope")
+        ui.kpi("Districts", f"{len(df)}", "Punjab pilot")
     with a2:
         ui.kpi("Mean decline", f"{df['Decline (m/yr)'].mean():.2f} m/yr",
                f"worst: {df.loc[df['Decline (m/yr)'].idxmax(), 'District']} "
@@ -105,7 +112,7 @@ with T[0]:
         f"<b>{len(df[df['Decline (m/yr)'] > 0.8])} districts</b> are declining "
         f"faster than the 0.8 m/yr state average, and those same districts "
         f"carry <b>{ui.fmt_inr((df[df['Decline (m/yr)'] > 0.8]['Active loans'] * df[df['Decline (m/yr)'] > 0.8]['Avg ticket ₹']).sum())}</b> "
-        f"of exposure. Aquifer risk and credit risk are the same risk.",
+        f"of modelled exposure under the displayed assumptions.",
         f"Prioritise intervention on "
         f"<b>{df.loc[df['Decline (m/yr)'].idxmax(), 'District']}</b>, "
         f"<b>{df.nlargest(2, 'Decline (m/yr)').iloc[1]['District']}</b> and "

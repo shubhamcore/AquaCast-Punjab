@@ -1,0 +1,46 @@
+"""Restore only validated inputs. Every outcome is recomputed locally."""
+import json
+from dataclasses import fields
+from datetime import date
+from math import isfinite
+from .action_plan import Terms, VERSION
+from .config import DISTRICTS
+from .carbon import IRRIGATION_LABELS
+from .farm_twin import FarmScenario, RAINFALL_SCENARIOS, RESIDUE_SCENARIOS, CANAL_SCENARIOS
+from .crop_library import CROPS
+
+PRIORITIES = ("Balanced Sustainability","Maximum Income","Maximum Water Saving","Low Budget","No New Loan","Lowest Climate Risk")
+
+def restore(payload):
+    if len(payload)>64000:
+        raise ValueError("Maximum scenario size is 64 KB.")
+    try:
+        doc=json.loads(payload)
+        if doc["version"] != VERSION:
+            raise ValueError("Choose a 3.0 scenario export.")
+        farm=doc["baseline"]
+        if set(farm)-{f.name for f in fields(FarmScenario)} or not isinstance(farm["allocation"],dict):
+            raise ValueError("Unrecognized farm inputs.")
+        a=farm["allocation"]
+        if not a or not set(a)<=set(CROPS) or not all(type(v) in (int,float) and isfinite(v) and 0<=v<=1 for v in a.values()):
+            raise ValueError("Invalid crop shares.")
+        for name, allowed in (("district",DISTRICTS),("soil",("sandy","loam","clay")),("rainfall",RAINFALL_SCENARIOS),
+                              ("residue",RESIDUE_SCENARIOS),("irrigation",IRRIGATION_LABELS),("canal",CANAL_SCENARIOS)):
+            if farm[name] not in allowed:
+                raise ValueError("Invalid "+name)
+        if not .5<=farm["hectares"]<=10 or (farm["hectares"]*2)%1 or not 0<=farm["transplant_shift_days"]<=60:
+            raise ValueError("Farm scope is outside the supported range.")
+        if abs(farm["weather_delta_mm"])>100 or (farm["maize_price_inr_t"] is not None and not 0<=farm["maize_price_inr_t"]<=100000):
+            raise ValueError("Invalid price or weather.")
+        farm=dict(farm,name="Restored farm")
+        terms=doc["terms"]
+        if any(v is not None and (type(v) not in (int,float) or not isfinite(v) or not 0<=v<=100000000) for v in terms.values()):
+            raise ValueError("Invalid financial inputs.")
+        priority=doc.get("priority",PRIORITIES[0])
+        if priority not in PRIORITIES:
+            raise ValueError("Unknown objective.")
+        notes=str(doc.get("context",""))[:360]
+        return FarmScenario(**farm), Terms(**terms), priority, notes
+    except (KeyError, TypeError, OverflowError, AttributeError, RecursionError) as exc:
+        raise ValueError("Invalid scenario file.") from exc
+

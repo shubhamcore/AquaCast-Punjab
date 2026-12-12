@@ -35,12 +35,13 @@ from src.advisor import recommend, llm_narrate, PRIORITY_GLYPH   # noqa: E402
 from src.satellite import field_timeseries, SIMULATED_NOTE       # noqa: E402
 from src.config import DISTRICTS, get_prior                      # noqa: E402
 from src.climate_finance import PUMP_INTAKE_BELOW_BASE_M              # noqa: E402
+from src.action_ui import render_action_plan
 
 
 # ---------------------------------------------------------------------------
 @st.cache_data(show_spinner=False, ttl=600)
-def _opt(district, hectares, mode, _alloc_key):
-    return optimize(baseline(district, hectares), mode)
+def _opt(profile, mode):
+    return optimize(FarmScenario(**profile), mode)
 
 
 @st.cache_data(show_spinner=False, ttl=600)
@@ -52,7 +53,7 @@ def _scn_tuple(s: FarmScenario) -> dict:
     return dict(name=s.name, district=s.district, hectares=s.hectares,
                 allocation=dict(s.allocation), irrigation=s.irrigation,
                 residue=s.residue, canal=s.canal, rainfall=s.rainfall,
-                transplant_shift_days=s.transplant_shift_days)
+                transplant_shift_days=s.transplant_shift_days, soil=s.soil, maize_price_inr_t=s.maize_price_inr_t, weather_delta_mm=s.weather_delta_mm)
 
 
 # ---------------------------------------------------------------------------
@@ -69,16 +70,16 @@ with st.sidebar:
     st.caption(f"{hectares / HA_PER_ACRE:.1f} acres · "
                f"double-cropped = {hectares * 2:.1f} ha of crops a year")
 
-base = baseline(district, hectares)
-cur = evaluate(base)
+base, applied, _ = render_action_plan(baseline(district, hectares))
+active = FarmScenario(**applied["plan"]) if applied else base
+original = evaluate(base)
+cur = evaluate(active)
 
 st.markdown(f"## 🌾 {district} · {hectares:.1f} ha "
             f"({hectares / HA_PER_ACRE:.1f} acres)")
 st.markdown(
-    f'<div class="ac-muted">Baseline plan: paddy–wheat rotation, flood '
-    f'irrigation, residue burnt — the system Punjab has today. Every figure '
-    f'below is computed from the calibrated crop library and this farm\'s own '
-    f'water balance.</div>', unsafe_allow_html=True)
+    f'<div class="ac-muted">{"Applied Action Plan" if applied else "Current farm scenario"}. '
+    f'Annual estimates use the crop library and the modelled water balance.</div>', unsafe_allow_html=True)
 
 T = st.tabs(["Overview", "Water Intelligence", "Crop Intelligence",
              "Climate Twin", "Circularity", "Climate Finance", "Impact",
@@ -90,10 +91,10 @@ T = st.tabs(["Overview", "Water Intelligence", "Crop Intelligence",
 # ===========================================================================
 with T[0]:
     with st.spinner("Searching crop plans…"):
-        r = _opt(district, hectares, "balanced", tuple(sorted(base.allocation)))
-    b, p = r.baseline_outcome, r.best_outcome
+        r = _opt(_scn_tuple(base), "balanced")
+    b, p = original, cur if applied else r.best_outcome
 
-    yrs = years_to_pump_failure(base)
+    yrs = years_to_pump_failure(active)
     band, colour = risk_band(cur.climate_risk)
 
     c1, c2, c3, c4 = st.columns(4)
@@ -105,32 +106,29 @@ with T[0]:
         ui.kpi("Groundwater drafted", f"{cur.gw_draft_m3:,.0f} m³",
                f"{cur.water_demand_m3:,.0f} m³ total field water")
     with c3:
-        ui.kpi("Aquifer beneath you", f"{cur.depletion_m:.2f} m/yr",
+        ui.kpi("Footprint water-balance estimate", f"{cur.depletion_m:.2f} m/yr",
                f"{cur.depletion_m / 0.8:.1f}× the district average of 0.8 m/yr")
     with c4:
-        ui.kpi("Pump intake fails in",
+        ui.kpi("Illustrative intake headroom",
                "—" if not np.isfinite(yrs) else f"{yrs:.1f} yr",
                f"climate risk {cur.climate_risk:.0f}/100 ({band})")
 
     ui.so_what(
-        f"This farm draws the aquifer down <b>{cur.depletion_m:.1f} m a year</b> "
-        f"— {cur.depletion_m / 0.8:.1f}× the district average, because paddy–wheat "
-        f"is the most water-intensive rotation on the ground.",
-        f"Shift to the recommended plan: <b>{r.headline()}</b> and gain "
-        f"{years_to_pump_failure(r.best) - yrs:.1f} more years before the pump "
-        f"has to be replaced.")
+        f"The water balance corresponds to <b>{cur.depletion_m:.1f} m/year</b> across the farm footprint. Lateral groundwater flow and recharge from outside the farm can change the local well response.",
+        "Use the Smart Action Plan to check farm alternatives against your budget and repayment limits.")
 
     ui.rule()
-    st.markdown("### The one recommendation")
-    alloc = ", ".join(f"{CROPS[k].label} {v:.0%}" for k, v in r.best.allocation.items())
+    st.markdown("### Applied plan comparison" if applied else "### Agronomic benchmark · financing unconstrained")
+    shown = active if applied else r.best
+    alloc = ", ".join(f"{CROPS[k].label} {v:.0%}" for k, v in shown.allocation.items() if v)
     st.markdown(
         f'<div class="ac-card"><div style="font-size:15px;font-weight:600;'
         f'margin-bottom:6px">{alloc}</div>'
-        f'<div class="ac-muted">{IRRIGATION_LABELS[r.best.irrigation]} · '
-        f'{RESIDUE_PATHS[r.best.residue]["label"]}</div>'
+        f'<div class="ac-muted">{IRRIGATION_LABELS[shown.irrigation]} · '
+        f'{RESIDUE_PATHS[shown.residue]["label"]}</div>'
         f'<div style="margin-top:10px;font-size:13.5px">'
-        f'<b>{r.headline()}</b> against your current plan, on '
-        f'{r.n_evaluated:,} candidate plans evaluated.'
+        f'Groundwater {b.gw_draft_m3:,.0f} → {p.gw_draft_m3:,.0f} m³/year · '
+        f'Farm income before finance ₹{b.income_inr:,.0f} → ₹{p.income_inr:,.0f}/year.'
         f'</div></div>', unsafe_allow_html=True)
 
     g1, g2 = st.columns([1.15, 1])
@@ -213,14 +211,8 @@ with T[1]:
                "beneath this farm, after recharge and return flow")
 
     ui.so_what(
-        f"Pumping <b>{cur.gw_draft_m3:,.0f} m³</b> a year drops the water table "
-        f"under your own land by <b>{cur.depletion_m:.2f} m/yr</b> — deeper than "
-        f"the {prior.long_term_decline_m_per_yr:.1f} m/yr district trend, because "
-        f"the district figure is diluted by fallow and canal-irrigated land.",
-        f"At that rate a pump set {PUMP_INTAKE_BELOW_BASE_M:.0f} m below the "
-        f"2021 level has "
-        + (f"<b>{yrs:.1f} years</b> left." if np.isfinite(yrs)
-           else "no near-term limit."))
+        f"The local balance model estimates <b>{cur.depletion_m:.2f} m/yr</b> of equivalent drawdown.",
+        f"The headroom estimate uses a hypothetical {PUMP_INTAKE_BELOW_BASE_M:.0f} m intake margin. Check actual measured depth, intake elevation and seasonal range.")
 
     ui.rule()
     st.markdown("#### Where the water goes")
@@ -262,22 +254,22 @@ with T[1]:
         years = np.arange(0, 11)
         fig = go.Figure()
         fig.add_trace(go.Scatter(
-            x=2026 + years, y=prior.base_depth_2021_mbgl + cur.depletion_m * years,
-            mode="lines", name="Your current plan",
+            x=2026 + years, y=prior.base_depth_2021_mbgl + original.depletion_m * years,
+            mode="lines", name="Current rotation",
             line=dict(color=ui.RED, width=2.5)))
         with st.spinner("Searching…"):
-            rb = _opt(district, hectares, "balanced", tuple(sorted(base.allocation)))
-        yrp = years_to_pump_failure(rb.best)
+            rb = _opt(_scn_tuple(base), "balanced")
+        yrp = years_to_pump_failure(active if applied else rb.best)
         # reuse the optimiser drawdown reduction rather than re-deriving
-        red = rb.best_outcome.depletion_m
+        red = cur.depletion_m if applied else rb.best_outcome.depletion_m
         fig.add_trace(go.Scatter(
             x=2026 + years, y=prior.base_depth_2021_mbgl + red * years,
-            mode="lines", name="Recommended plan",
+            mode="lines", name="Applied plan" if applied else "Agronomic benchmark",
             line=dict(color=ui.ACCENT, width=2.5)))
         fig.add_hline(y=prior.base_depth_2021_mbgl + PUMP_INTAKE_BELOW_BASE_M,
                       line_dash="dot", line_color=ui.AMBER,
                       annotation_text="typical pump intake")
-        ui.style(fig, 300, "Depth to water under this farm")
+        ui.style(fig, 300, "Illustrative closed-footprint trajectory")
         fig.update_yaxes(title="metres below ground", autorange="reversed")
         st.plotly_chart(fig, width='stretch')
 
@@ -376,6 +368,9 @@ with T[3]:
                         allocation=alloc, irrigation=irrigation, residue=residue,
                         canal=canal, rainfall=rainfall,
                         transplant_shift_days=shift)
+    if applied:
+        st.caption("Showing applied plan. Restore the current farm to explore manual sliders.")
+        prop = active
     st.session_state["selected_farm_plan"] = _scn_tuple(prop)
     if zd and prop.areas_ha().get("pulses", 0) + 1e-6 < zd * hectares:
         st.caption("Summer moong area is limited by the crop calendar and a seven-day turnover allowance.")
@@ -399,7 +394,7 @@ with T[3]:
                    comp["depletion_delta_m"] < 0)
 
         band_p, col_p = risk_band(po.climate_risk)
-        band_c, col_c = risk_band(cur.climate_risk)
+        band_c, col_c = risk_band(original.climate_risk)
         st.markdown(
             f'<div class="ac-card"><span style="font-size:12px;color:{ui.MUTED}">'
             f'CLIMATE RISK</span> &nbsp;'
@@ -407,15 +402,15 @@ with T[3]:
             f' &nbsp;→&nbsp; '
             f'<span style="color:{col_p};font-weight:700">{band_p}</span>'
             f'<span style="float:right;color:{ui.MUTED};font-size:12px">'
-            f'{cur.climate_risk:.0f} → {po.climate_risk:.0f} of 100</span>'
+            f'{original.climate_risk:.0f} → {po.climate_risk:.0f} of 100</span>'
             f'</div>', unsafe_allow_html=True)
 
         st.dataframe(comp["rows"], hide_index=True, width='stretch')
 
         # short axis names — long ones collide with the outer ring
         cats = ["Water", "Income", "CO₂e", "Residue", "Risk"]
-        bv = [cur.water_demand_m3, cur.income_inr, cur.co2e_t,
-              cur.residue_burned_t, cur.climate_risk]
+        bv = [original.water_demand_m3, original.income_inr, original.co2e_t,
+              original.residue_burned_t, original.climate_risk]
         pv = [po.water_demand_m3, po.income_inr, po.co2e_t,
               po.residue_burned_t, po.climate_risk]
         nb = [v / max(max(abs(x) for x in (a, b2_)), 1e-9)
@@ -441,7 +436,7 @@ with T[3]:
                         format_func=lambda k: f"{OBJECTIVES[k][1]} {OBJECTIVES[k][0]}")
     with m2:
         with st.spinner(f"Evaluating candidate plans…"):
-            ro = _opt(district, hectares, mode, tuple(sorted(base.allocation)))
+            ro = _opt(_scn_tuple(base), mode)
         st.markdown(
             f'<div class="ac-sowhat"><b>{OBJECTIVES[mode][2]}.</b> Best of '
             f'{ro.n_evaluated:,} plans: '
@@ -559,56 +554,65 @@ with T[4]:
 with T[5]:
     st.markdown("### 🏦 Climate finance" + ui.badge(
         "Illustrative — not an offer of credit"), unsafe_allow_html=True)
-    st.caption("Finance for your selected Climate Twin scenario. Rates and subsidies are illustrative.")
-
-    size = st.selectbox("Farm size class", ["marginal", "small", "medium", "large"],
-                        index=1,
-                        help="Sets the micro-irrigation subsidy rate: 55 % for "
-                             "marginal and small holdings, 45 % otherwise.")
-    tenure = st.slider("Loan tenure (years)", 3, 7, 5)
-    solar = st.checkbox("Include a PM-KUSUM solar pump (₹3.2 L)", value=False)
-
-    subsidy = st.checkbox("Assume eligibility and immediate subsidy payment", value=False)
-    rate = st.number_input("Illustrative annual loan rate (%)", 0.0, 30.0, 8.0, .25)
-    st.session_state["finance_inputs"] = dict(assume_subsidy=subsidy, annual_rate_pct=rate, tenure_years=tenure, farm_size_class=size, include_solar=solar, solar_capex_inr=320_000.0 if solar else 0.0)
-    pkg = build_package(base, prop, assume_subsidy=subsidy, annual_rate_pct=rate, farm_size_class=size,
-                        tenure_years=tenure, include_solar=solar,
-                        solar_capex_inr=320_000.0 if solar else 0.0)
-
-    f1, f2, f3, f4 = st.columns(4)
-    with f1:
-        ui.kpi("Capital required", ui.fmt_inr(pkg.gross_capex_inr),
-               f"{IRRIGATION_LABELS[prop.irrigation]} + "
-               f"{RESIDUE_PATHS[prop.residue]['label']}")
-    with f2:
-        ui.kpi("Government subsidy", ui.fmt_inr(pkg.subsidy_inr),
-               f"{pkg.subsidy_inr / max(pkg.gross_capex_inr, 1):.0%} of capital")
-    with f3:
-        ui.kpi("Loan needed", ui.fmt_inr(pkg.loan_inr),
-               f"{pkg.rate_pct:.0f}% illustrative annual rate")
-    with f4:
-        ui.kpi("Net after EMI", ui.fmt_inr(pkg.net_annual_benefit_inr) + "/yr",
-               f"EMI ₹{pkg.emi_inr:,.0f}/month")
-
-    st.caption(f"Assumed subsidy ₹{pkg.subsidy_inr:,.0f}. Carbon cash receipts ₹{pkg.carbon_revenue_inr:,.0f}.")
-    if pkg.gross_capex_inr and np.isfinite(pkg.payback_years):
-        st.info(f"Simple payback on equipment: {pkg.payback_years:.1f} years under these inputs.")
-    elif pkg.gross_capex_inr:
-        st.info("The modeled income gain does not recover the equipment cost.")
+    if applied:
+        fin = applied["finance"]
+        st.metric("Applied plan cash after debt", f"₹{fin['annual_cash']:,.0f}/yr",
+                  f"New EMI ₹{fin['emi']:,.0f}/mo")
+        st.dataframe(pd.DataFrame([{"Applied plan":applied["id"], "Equipment and transition (INR)":fin["capex"],
+            "Own contribution":fin["down"], "Loan":fin["principal"], "Subsidy":fin["subsidy"], "First year":fin["first_year_cash"]}]),hide_index=True)
     else:
-        st.info("This plan has no modeled equipment purchase.")
+        st.caption("Finance sandbox for the Climate Twin. These illustrative terms are independent of the Smart Action Plan.")
 
-    ui.rule()
-    st.dataframe(pkg.summary(), hide_index=True, width='stretch')
+        size = st.selectbox("Farm size class", ["marginal", "small", "medium", "large"],
+                            index=1,
+                            help="Sets the micro-irrigation subsidy rate: 55 % for "
+                                 "marginal and small holdings, 45 % otherwise.")
+        tenure = st.slider("Loan tenure (years)", 3, 7, 5)
+        solar = st.checkbox("Include a PM-KUSUM solar pump (₹3.2 L)", value=False)
 
-    st.markdown("#### Illustrative subsidy assumptions")
-    for s in pkg.schemes:
-        st.markdown(
-            f'<div class="ac-card"><div style="font-weight:600;font-size:14px">'
-            f'{s["scheme"]}</div><div class="ac-muted">{s["basis"]} · '
-            f'{s["rate"]:.0%} · {s["note"]}</div></div>', unsafe_allow_html=True)
-    if not pkg.schemes:
-        st.info("No subsidy is included in this financing scenario.")
+        subsidy = st.checkbox("Assume eligibility and immediate subsidy payment", value=False)
+        rate = st.number_input("Illustrative annual loan rate (%)", 0.0, 30.0, 8.0, .25)
+        st.session_state["finance_inputs"] = dict(assume_subsidy=subsidy, annual_rate_pct=rate, tenure_years=tenure, farm_size_class=size, include_solar=solar, solar_capex_inr=320_000.0 if solar else 0.0)
+        pkg = build_package(base, prop, assume_subsidy=subsidy, annual_rate_pct=rate, farm_size_class=size,
+                            tenure_years=tenure, include_solar=solar,
+                            solar_capex_inr=320_000.0 if solar else 0.0)
+
+        f1, f2, f3, f4 = st.columns(4)
+        with f1:
+            ui.kpi("Capital required", ui.fmt_inr(pkg.gross_capex_inr),
+                   f"{IRRIGATION_LABELS[prop.irrigation]} + "
+                   f"{RESIDUE_PATHS[prop.residue]['label']}")
+        with f2:
+            ui.kpi("Government subsidy", ui.fmt_inr(pkg.subsidy_inr),
+                   f"{pkg.subsidy_inr / max(pkg.gross_capex_inr, 1):.0%} of capital")
+        with f3:
+            ui.kpi("Loan needed", ui.fmt_inr(pkg.loan_inr),
+                   f"{pkg.rate_pct:.0f}% illustrative annual rate")
+        with f4:
+            ui.kpi("Net after EMI", ui.fmt_inr(pkg.net_annual_benefit_inr) + "/yr",
+                   f"EMI ₹{pkg.emi_inr:,.0f}/month")
+
+        st.caption(f"Assumed subsidy ₹{pkg.subsidy_inr:,.0f}. Carbon cash receipts ₹{pkg.carbon_revenue_inr:,.0f}.")
+        if pkg.gross_capex_inr and np.isfinite(pkg.payback_years):
+            st.info(f"Simple payback on equipment: {pkg.payback_years:.1f} years under these inputs.")
+        elif pkg.gross_capex_inr:
+            st.info("The modeled income gain does not recover the equipment cost.")
+        else:
+            st.info("This plan has no modeled equipment purchase.")
+
+        ui.rule()
+        st.dataframe(pkg.summary(), hide_index=True, width='stretch')
+        if pkg.net_annual_benefit_inr < 0:
+            st.warning("This financing scenario reduces annual cash after repayment.")
+
+        st.markdown("#### Illustrative subsidy assumptions")
+        for s in pkg.schemes:
+            st.markdown(
+                f'<div class="ac-card"><div style="font-weight:600;font-size:14px">'
+                f'{s["scheme"]}</div><div class="ac-muted">{s["basis"]} · '
+                f'{s["rate"]:.0%} · {s["note"]}</div></div>', unsafe_allow_html=True)
+        if not pkg.schemes:
+            st.info("No subsidy is included in this financing scenario.")
 
     ui.rule()
     st.markdown("#### What the lender sees")

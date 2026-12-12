@@ -106,8 +106,8 @@ def forecast_chart(df: pd.DataFrame, hist_tail: int = 420, issue_date=None,
         fig.add_trace(go.Scatter(x=list(xs) + list(xs)[::-1], y=list(up) + list(dn)[::-1],
                                  fill="toself", fillcolor="rgba(139,92,246,0.20)",
                                  line=dict(width=0), hoverinfo="skip",
-                                 name="95 % confidence (MC-dropout)"))
-        fig.add_trace(go.Scatter(x=xs, y=ms, mode="lines+markers", name="AquaCast LSTM forecast",
+                                 name="Provider range (see coverage)"))
+        fig.add_trace(go.Scatter(x=xs, y=ms, mode="lines+markers", name="Active groundwater forecast",
                                  line=dict(color=C["violet"], width=2.6, dash="dot"),
                                  marker=dict(size=9, color=C["violet"],
                                              line=dict(width=1.5, color="#0F172A")),

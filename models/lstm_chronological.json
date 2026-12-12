@@ -1,0 +1,147 @@
+{
+  "config": {
+    "seq_len": 60,
+    "hidden": 64,
+    "layers": 2,
+    "dropout": 0.2,
+    "lr": 0.001,
+    "horizons": [
+      30,
+      60,
+      90
+    ],
+    "features": [
+      "gw_level_mbgl",
+      "rainfall_mm",
+      "temp_max_c",
+      "crop_water_demand_mcm",
+      "rolling_7d_rainfall",
+      "rolling_30d_temp"
+    ],
+    "channels": [
+      "gw_level_mbgl",
+      "rainfall_mm",
+      "temp_max_c",
+      "crop_water_demand_mcm",
+      "rolling_7d_rainfall",
+      "rolling_30d_temp",
+      "doy_sin",
+      "doy_cos"
+    ],
+    "calendar_encoding": true,
+    "seed": 2024,
+    "epochs_requested": 12,
+    "validation_start": "2023-06-01",
+    "validation_end": "2023-12-31",
+    "evaluation_target": "reconstructed district groundwater",
+    "districts": [
+      "Sangrur",
+      "Ludhiana",
+      "Moga"
+    ],
+    "trend_rates_m_per_day": [
+      0.002190280629705681,
+      0.001971252566735113,
+      0.002354551676933607
+    ],
+    "trained_at": "2026-12-12T21:10:16.456439+00:00",
+    "calibration_as_of": "2023-05-31",
+    "note": "Reconstructed district targets; original checkpoint remains the replay model."
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "train_rmse": 0.6875096108485528,
+      "val_rmse": 0.38565201490052176
+    },
+    {
+      "epoch": 2,
+      "train_rmse": 0.41466135628776685,
+      "val_rmse": 0.20870055775263988
+    },
+    {
+      "epoch": 3,
+      "train_rmse": 0.34272871017235557,
+      "val_rmse": 0.23729369055616398
+    },
+    {
+      "epoch": 4,
+      "train_rmse": 0.3086112178958483,
+      "val_rmse": 0.22432235955661536
+    },
+    {
+      "epoch": 5,
+      "train_rmse": 0.2795715389855343,
+      "val_rmse": 0.19705849338926462
+    },
+    {
+      "epoch": 6,
+      "train_rmse": 0.23635119059300358,
+      "val_rmse": 0.17487003128042916
+    },
+    {
+      "epoch": 7,
+      "train_rmse": 0.21398976122191327,
+      "val_rmse": 0.1194891911729872
+    },
+    {
+      "epoch": 8,
+      "train_rmse": 0.19232303043229132,
+      "val_rmse": 0.1547533658471231
+    },
+    {
+      "epoch": 9,
+      "train_rmse": 0.193997103335478,
+      "val_rmse": 0.13818569653532017
+    },
+    {
+      "epoch": 10,
+      "train_rmse": 0.17178219943014797,
+      "val_rmse": 0.19197938707587067
+    },
+    {
+      "epoch": 11,
+      "train_rmse": 0.1579133336630356,
+      "val_rmse": 0.15738812432659513
+    },
+    {
+      "epoch": 12,
+      "train_rmse": 0.15105000210569905,
+      "val_rmse": 0.15137896338156034
+    }
+  ],
+  "best_val_rmse": 0.1194891911729872,
+  "train_time_s": 7.882431745529175,
+  "scalers": {
+    "x_mean": [
+      31.363372802734375,
+      0.8358356952667236,
+      30.889482498168945,
+      2.62601900100708,
+      5.84096622467041,
+      31.22193145751953,
+      -0.045898113399744034,
+      0.1679312139749527
+    ],
+    "x_std": [
+      1.52793550491333,
+      4.421250343322754,
+      8.384004592895508,
+      3.3016998767852783,
+      15.24483585357666,
+      6.507845878601074,
+      0.6726861596107483,
+      0.7191635966300964
+    ],
+    "y_mean": [
+      -0.013812167569994926,
+      -0.03373418375849724,
+      -0.06630463898181915
+    ],
+    "y_std": [
+      0.2118600606918335,
+      0.3337743580341339,
+      0.4340668320655823
+    ]
+  }
+}
