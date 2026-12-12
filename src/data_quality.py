@@ -36,7 +36,10 @@ def get_weather(district):
     with urlopen(f"https://api.open-meteo.com/v1/forecast?{query}", timeout=8) as response:
         payload = json.loads(response.read(80_000))
     frame = pd.DataFrame(payload["daily"])
-    if frame.empty or not pd.to_numeric(frame.precipitation_sum).dropna().between(0, 1000).all():
+    rain=pd.to_numeric(frame.precipitation_sum,errors="coerce")
+    dates=pd.to_datetime(frame.time,errors="coerce")
+    if (frame.empty or rain.isna().any() or not rain.between(0,1000).all() or dates.isna().any()
+            or dates.duplicated().any() or not dates.is_monotonic_increasing):
         raise ValueError("Weather response failed validation.")
     return frame, datetime.now(timezone.utc).isoformat(timespec="seconds")
 

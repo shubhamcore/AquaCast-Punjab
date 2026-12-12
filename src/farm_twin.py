@@ -136,6 +136,7 @@ class FarmScenario:
     soil: str = "loam"
     maize_price_inr_t: float | None = None
     weather_delta_mm: float = 0.0
+    weather_season: str = "Kharif"
 
     def __post_init__(self):
         if not np.isfinite(self.hectares) or self.hectares <= 0:
@@ -253,7 +254,7 @@ def reference_field_need(scn, key, canal_share):
     change = normal_mm * (RAINFALL_SCENARIOS[scn.rainfall] - 1)
     if scn.rainfall == "delayed" and season == "Kharif":
         change -= 45  # assumed early-season shortfall, later rain cannot undo earlier irrigation
-    if season == "Kharif":
+    if season == scn.weather_season:
         change += scn.weather_delta_mm
     retention = {"sandy": .45, "loam": .60, "clay": .70}[scn.soil]
     return max(0, crop.water_m3_ha / max(1-canal_share, .15) - change * retention * 10)
@@ -403,9 +404,8 @@ def linear_coefficients(scn: FarmScenario) -> dict:
 
     out = {}
     for k, c in CROPS.items():
-        fav = 1.0 - (rp["water_saving_pct"] / 100.0) if k == "paddy" else 1.0
         field_ha = (reference_field_need(scn, k, canal_share)
-                    * irrig_factor * (tf if k == "paddy" else 1.0) * f_res * fav)
+                    * irrig_factor * (tf if k == "paddy" else 1.0) * f_res)
         gw_ha = field_ha * (1.0 - canal_share_eff)
         co2_ha = crop_carbon(k, lift, scn.residue, irrigation_mode=scn.irrigation).net_t_ha
         out[k] = dict(

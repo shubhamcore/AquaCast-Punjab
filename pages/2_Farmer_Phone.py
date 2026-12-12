@@ -200,13 +200,13 @@ def _render_phone(msg: str, screen: str, pkg, time_str: str = "9:41") -> str:
         <span class="back">‹</span>
         <div class="av">🌾</div>
         <div><div class="who">AquaCast Kisan</div>
-             <div class="st">online · Punjabi, हिंदी, English</div></div>
+             <div class="st">Preview · Punjabi, हिंदी, English</div></div>
         <span class="ic">📞 ⋮</span>
       </div>
       <div class="body">
         <div class="sysline">Today</div>
-        <div class="msg in">{_esc(msg)}<span class="t">9:41 AM ✓✓</span></div>
-        <div class="msg out">1<span class="tick">✓✓</span></div>
+        <div class="msg in">{_esc(msg)}<span class="t">Local preview</span></div>
+        
         <div class="msg in">
           <b>ਕਰਜ਼ਾ / लोन / Loan</b>
           <div class="card">Illustrative capital · ₹{pkg.gross_capex_inr:,.0f}<br>
@@ -216,7 +216,7 @@ def _render_phone(msg: str, screen: str, pkg, time_str: str = "9:41") -> str:
           <div class="chips"><span class="chip">Apply</span>
             <span class="chip">Call me</span>
             <span class="chip">More detail</span></div>
-          <span class="t">9:42 AM ✓✓</span>
+          <span class="t">Draft</span>
         </div>
       </div>
       <div class="input"><div class="fld">Message</div>

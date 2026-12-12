@@ -31,6 +31,8 @@ class Terms:
     price_shock_pct: float = 5
     drip_quote: float | None = None
 
+    input_shock_pct: float = 0
+    extra_pumping_inr_m3: float = 0
     starting_cash: float | None = None
     reserve: float = 0
     household: float = 0
@@ -48,7 +50,7 @@ class Terms:
         if any(type(n) is not int for n in (self.years,self.sale_delay,self.subsidy_delay)) or max(self.sale_delay,self.subsidy_delay)>12:
             raise ValueError("Enter whole months of delay from 0 to 12.")
         if max(self.maintenance_pct, self.minimum_down_pct, self.max_climate_risk,
-               self.yield_shock_pct, self.price_shock_pct) > 100:
+               self.yield_shock_pct, self.price_shock_pct,self.input_shock_pct) > 100:
             raise ValueError("Percentages and risk must be between 0 and 100.")
 
 
@@ -87,24 +89,28 @@ def cashflow(base, plan, current, proposed, terms):
                       for c, area in proposed.crop_area_ha.items())
     gross = proposed.crop_income_inr + cultivation
     observed_income = current.income_inr if terms.current_income is None else terms.current_income
-    adjusted_income = observed_income + proposed.income_inr - current.income_inr
+    operating = proposed.gw_draft_m3 * terms.extra_pumping_inr_m3
+    base_operating = current.gw_draft_m3 * terms.extra_pumping_inr_m3
+    if terms.current_income is None:
+        observed_income -= base_operating
+    adjusted_income = observed_income + proposed.income_inr-current.income_inr + base_operating-operating
     stressed_gross = gross * (1 - terms.yield_shock_pct / 100) * (1 - terms.price_shock_pct / 100)
     after_debt = adjusted_income - maintenance - 12 * emi - terms.annual_debt
-    stress_cash = after_debt - (gross - stressed_gross)
+    stress_cash = after_debt - (gross - stressed_gross) - cultivation*terms.input_shock_pct/100
     gain = adjusted_income - observed_income - maintenance
     from .liquidity import project
-    ledger = project(proposed, terms, down, subsidy, emi, maintenance, observed_income-current.income_inr)
+    ledger = project(proposed, terms, down, subsidy, emi, maintenance + operating, observed_income-current.income_inr+base_operating)
     base_ledger = project(current,terms,0,0,0,0,observed_income-current.income_inr)
     # Discount annual incremental equity flows, with the immediate contribution at time zero.
     npv = -down + sum((cash-base_cash+(down if i==0 else 0))/(1.08**(i+1))
                       for i,(cash,base_cash) in enumerate(zip(ledger["yearly_cash"],base_ledger["yearly_cash"])))
     base_cost = sum((CROPS[k].gross_inr_ha-CROPS[k].net_return_inr_ha)*a for k,a in current.crop_area_ha.items())
     loss_fraction = 1 - (1-terms.yield_shock_pct/100)*(1-terms.price_shock_pct/100)
-    baseline_stressed = observed_income - terms.annual_debt - (current.crop_income_inr+base_cost)*loss_fraction
+    baseline_stressed = observed_income - terms.annual_debt - (current.crop_income_inr+base_cost)*loss_fraction - base_cost*terms.input_shock_pct/100
     feasible = (
         (ledger["minimum_balance"] is None or ledger["minimum_balance"] >= terms.reserve-1e-6)
         and (terms.reserve == 0 or ledger["liquidity_checked"])
-        and ledger["first_year_cash"] >= terms.income_floor - 1e-6
+        and (ledger["liquidity_checked"] or ledger["first_year_cash"] >= terms.income_floor - 1e-6)
         and after_debt >= observed_income - terms.annual_debt - 1e-6 and
         down + 1e-6 >= net_capex * terms.minimum_down_pct / 100
         and emi <= terms.monthly_limit + 1e-6
@@ -112,7 +118,7 @@ def cashflow(base, plan, current, proposed, terms):
         and proposed.yield_t * (1 - terms.yield_shock_pct / 100) >= terms.minimum_yield
         and proposed.climate_risk <= terms.max_climate_risk
     )
-    return dict(gross=gross, cultivation=cultivation, capex=capex, subsidy=subsidy, down=down,
+    return dict(operating=operating,equipment=equipment,switching_and_residue=other,existing_debt=terms.annual_debt,gross=gross, cultivation=cultivation, capex=capex, subsidy=subsidy, down=down,
                 principal=principal, emi=emi, annual_emi=emi * 12,
                 lifetime_interest=emi * 12 * terms.years - principal, maintenance=maintenance,
                 annual_cash=after_debt, stressed_cash=stress_cash, npv=npv,
@@ -161,7 +167,12 @@ def alternatives(base, terms, forecast_override="bundled"):
         finance.update(pumping_cap_m3=limit.cap_m3, pumping_reason=limit.reason, forecast=forecast)
         if finance["feasible"]:
             eligible += 1
-            candidate = (plan,outcome,finance,row.score)
+            # Relative changes against this farm keep the weighted terms dimensionless.
+            cash_gain = (finance["annual_cash"] - (current.income_inr if terms.current_income is None else terms.current_income) + terms.annual_debt)/max(abs(current.income_inr),1)
+            water_saving = (current.gw_draft_m3-outcome.gw_draft_m3)/max(current.gw_draft_m3,1)
+            carbon_saving = (current.co2e_t-outcome.co2e_t)/max(abs(current.co2e_t),1)
+            score = .45*cash_gain + .35*water_saving + .20*carbon_saving
+            candidate = (plan,outcome,finance,score)
             for name,key in criteria.items():
                 if name not in selected or key(candidate)>key(selected[name]):
                     selected[name] = candidate

@@ -243,8 +243,8 @@ def recommend(scn: FarmScenario,
             recs.insert(0, Recommendation(
                 rule="plan_comparison",
                 title="Your proposed plan, in one line",
-                finding=(f"{abs(d_w)/max(out.gw_draft_m3,1e-9):.0%} less "
-                         f"groundwater and {d_inc/out.income_inr:+.0%} income."),
+                finding=(f"{abs(d_w)/max(out.gw_draft_m3,1e-9):.0%} {'less' if d_w<=0 else 'more'} "
+                         f"groundwater and {d_inc/max(abs(out.income_inr),1):+.0%} income."),
                 why="Both figures come from the same run, so they are consistent.",
                 action=("Adopt it if the income change is acceptable to you — "
                         "the finance tab sizes the loan if it is not."),

@@ -58,6 +58,30 @@ def render_action_plan(default):
             st.session_state.pop("previous_action_plan",None)
         except ValueError as exc:
             st.error(str(exc))
+    with st.expander("Compare two saved farm scenarios"):
+        files = st.file_uploader("Choose two local 3.0 JSON exports",type=["json"],accept_multiple_files=True)
+        if files and st.button("Recalculate both scenarios"):
+            try:
+                if len(files)!=2:
+                    raise ValueError("Choose exactly two files.")
+                records=[]
+                for uploaded_case in files:
+                    farm, limits, objective, _ = restore(uploaded_case.getvalue())
+                    cases, _, _ = cached_alternatives(farm,limits)
+                    if objective not in cases:
+                        records.append({"File":uploaded_case.name,"Result":"No feasible matching option"})
+                        continue
+                    candidate,outcome,money,_=cases[objective]
+                    records.append({"File":uploaded_case.name,"District":farm.district,"Area (ha)":farm.hectares,
+                                    "Plan":scenario_id(farm,candidate,limits),"Pumping (m³)":round(outcome.gw_draft_m3),
+                                    "Year one (INR)":round(money["first_year_cash"])})
+                st.dataframe(pd.DataFrame(records),hide_index=True)
+            except ValueError as exc:
+                st.error(str(exc))
+    if st.session_state.get("action_request") and st.button("Clear this session's farm plan"):
+        for key in ("action_request","applied_action_plan","previous_action_plan","selected_farm_plan"):
+            st.session_state.pop(key,None)
+        st.rerun()
     if st.button("Load demo for this farm"):
         st.session_state["action_request"] = (scope,default,Terms(),"Balanced Sustainability","Illustrative reference case",datetime.now(timezone.utc).isoformat(timespec="seconds"))
         st.session_state.pop("applied_action_plan",None)
@@ -77,7 +101,7 @@ def render_action_plan(default):
                 soil = st.selectbox("Soil",["loam","sandy","clay"])
                 price = st.number_input("Local maize offer (INR/tonne, optional)",min_value=0,max_value=100000,value=None)
                 source = st.text_input("Buyer or mandi and quote date (if using a local offer)",max_chars=95)
-                weather = st.checkbox("Use refreshed district weather for a five-day Kharif scenario")
+                weather = st.checkbox("Apply the current five-day district forecast to this season")
                 typical = st.number_input("Usual rain for that five-day window (mm)",0.0,150.0,10.0)
                 priority = st.selectbox("Priority", ["Balanced Sustainability", "Maximum Income",
                                                       "Maximum Water Saving", "Low Budget",
@@ -100,6 +124,8 @@ def render_action_plan(default):
                 risk = st.slider("Maximum modelled climate risk score", 0, 100, 100)
                 yield_shock = st.slider("Yield downside (%)", 0, 50, 5)
                 price_shock = st.slider("Selling price downside (%)", 0, 50, 5)
+                cost_shock = st.slider("Cultivation input-cost downside (%)",0,100,0)
+                energy_cost = st.number_input("Additional pumping cost above crop-library allowance (INR/m³)",0.0,100.0,0.0)
                 opening = st.number_input("Opening bank and farm cash (INR, optional)",min_value=0,value=None)
                 reserve = st.number_input("Minimum cash reserve (INR)",0,10000000)
                 household = st.number_input("Annual household withdrawals (INR)",0,10000000)
@@ -116,6 +142,7 @@ def render_action_plan(default):
             st.error("Enter the source and date for the local maize price.")
             return default, None, None
         delta = 0.0
+        weather_season = "Kharif"
         context = [village, "Local maize quote: "+source if price is not None else "Illustrative crop-library prices"]
         if weather:
             try:
@@ -126,17 +153,18 @@ def render_action_plan(default):
                 five = frame.loc[(dates>=tomorrow)&(dates<tomorrow+pd.Timedelta(days=5)), "precipitation_sum"]
                 if len(five)!=5 or five.isna().any():
                     raise ValueError("Missing forecast days")
+                weather_season = "Kharif" if 6<=tomorrow.month<=10 else "Zaid" if tomorrow.month==5 else "Rabi"
                 delta = max(-100.0,min(100.0,float(five.sum())-typical))
-                context.append(f"Open-Meteo fetched {fetched}, five-day Kharif scenario departure {delta:+.1f} mm")
+                context.append(f"Open-Meteo fetched {fetched}, {tomorrow} to {dates[dates>=tomorrow].iloc[4]}, {weather_season} departure {delta:+.1f} mm")
             except (ValueError,OSError,KeyError,TypeError):
                 st.warning("Weather unavailable. Using the selected seasonal scenario only.")
                 context.append("Weather unavailable: seasonal assumptions")
         village = " | ".join(filter(None,context))
         base = replace(default, allocation={"paddy": paddy / 100, "maize": 1 - paddy / 100,
                                             "wheat": wheat / 100, "oilseeds": 1 - wheat / 100},
-                       irrigation=irrigation, residue=residue, canal=canal, rainfall=rain, soil=soil, maize_price_inr_t=price, weather_delta_mm=delta)
+                       irrigation=irrigation, residue=residue, canal=canal, rainfall=rain, soil=soil, maize_price_inr_t=price, weather_delta_mm=delta,weather_season=weather_season)
         terms = Terms(budget=budget, monthly_limit=monthly, annual_debt=debt,
-                      starting_cash=opening,reserve=reserve,household=household,subsidy_delay=subsidy_delay,sale_delay=sale_delay,
+                      input_shock_pct=cost_shock,extra_pumping_inr_m3=energy_cost,starting_cash=opening,reserve=reserve,household=household,subsidy_delay=subsidy_delay,sale_delay=sale_delay,
                       pump_depth=depth,intake=intake,flow=flow,hours=hours,
                       income_floor=minimum, annual_rate=rate, years=years, subsidy=subsidy,
                       maintenance_pct=maintenance, switching_per_ha=switching, minimum_yield=production,
@@ -153,6 +181,16 @@ def render_action_plan(default):
     options, count, eligible = cached_alternatives(base, terms)
     st.caption(f"{eligible:,} feasible of {count:,} agronomically screened candidates. Options may select the same crop plan.")
     if not options:
+        from .adaptive import issue_forecast
+        from .pump_limits import pump_limit
+        try:
+            outlook=issue_forecast(base.district)[-1]
+        except (OSError,KeyError,ValueError):
+            outlook=None
+        limit=pump_limit(outlook,evaluate(base).gw_draft_m3,depth=terms.pump_depth,intake=terms.intake,flow=terms.flow,hours=terms.hours)
+        st.caption(limit.reason)
+        if limit.cap_m3 is not None:
+            st.write(f"Annual pumping limit used: {limit.cap_m3:,.0f} m³.")
         st.warning("No candidate protects current cash flow and meets these limits. Continue with the current plan while checking a buyer, local equipment quote or lower-cost trial with an adviser.")
         return base, None, None
     if priority not in options:
@@ -173,6 +211,7 @@ def render_action_plan(default):
     if finance["forecast"]:
         fc = finance["forecast"]
         st.caption(f"Historical district reference {fc['reference']} · {fc['model']} +{fc['horizon']} days · held-out interval coverage {fc['coverage']:.1f}%")
+    st.caption(f"Matched downside: baseline INR {finance['baseline_stressed']:,.0f}/yr, option INR {finance['stressed_cash']:,.0f}/yr. Change price, yield, input costs or payment delay to test what reverses this decision.")
     if finance["monthly_balance"]:
         st.line_chart(pd.Series(finance["monthly_balance"],index=range(1,13),name="June to May closing cash (INR)"))
     current = evaluate(base)
@@ -181,12 +220,13 @@ def render_action_plan(default):
     st.write(f"Groundwater **{current.gw_draft_m3:,.0f} → {outcome.gw_draft_m3:,.0f} m³/year** · "
              f"Cash after debt **INR {finance['annual_cash']:,.0f}/year** · "
              f"Cash under downside **INR {finance['stressed_cash']:,.0f}/year**")
+    st.caption("Balanced ranks feasible plans on relative changes from this farm: 45% cash, 35% groundwater and 20% emissions.")
     st.caption("Before committing, confirm local prices, buyers, equipment compatibility and the installed quote. Check crop dates with your adviser.")
     saved = st.session_state.get("applied_action_plan")
     if st.button("Apply Recommended Plan", type="primary"):
         st.session_state["previous_action_plan"] = saved
         saved = {"id": plan_id, "base": asdict(base), "plan": asdict(plan), "finance": finance,
-                 "terms": asdict(terms), "label": label}
+                 "terms": asdict(terms), "label": label, "context":village, "version":VERSION,"generated":generated}
         st.session_state["applied_action_plan"] = saved
     if saved:
         st.success(f"Active plan {saved['id']} · {saved['label']}")
@@ -202,6 +242,7 @@ def render_action_plan(default):
                  "emi": "Monthly EMI (INR)", "annual_emi": "Annual EMI (INR)", "annual_cash": "Cash after debt (INR/yr)",
                  "stressed_cash": "Cash after downside and debt (INR/yr)", "npv": "Incremental equity NPV at 8% (INR)",
                  "payback": "Unlevered payback (years)", "roi_pct": "Unlevered ROI over comparison term (%)"}
+    st.caption(f"Exports below use the displayed comparison {plan_id}.")
     data = dict(priority=label, context=village, id=plan_id, version=VERSION, profile=profile, generated=generated, baseline=asdict(base),
                 plan=asdict(plan), terms=asdict(terms), finance=finance,
                 sections={
@@ -209,11 +250,13 @@ def render_action_plan(default):
                                         f"{IRRIGATION_LABELS[plan.irrigation]} / {RESIDUE_PATHS[plan.residue]['label']}",
                                         f"Annual groundwater: {current.gw_draft_m3:,.0f} to {outcome.gw_draft_m3:,.0f} m3",
                                         f"Annual modelled farm income: INR {current.income_inr:,.0f} to {outcome.income_inr:,.0f}",
+                                        f"Rotation calendar: confirm Kharif before monsoon planting; Rabi after autumn harvest; summer pulses only where the rotation fits.",
                                         f"Modelled annual emissions: {current.co2e_t:.2f} to {outcome.co2e_t:.2f} t CO2e"],
                     "Cash flow": [f"{label_map.get(key, key.replace('_', ' ').capitalize() + ' (INR)')}: {value:,.2f}"
                                   for key, value in finance.items() if type(value) in (int,float)],
+                    "Alternatives at the same limits": [f"{title}: {result.gw_draft_m3:,.0f} m3/year, year-one cash INR {money['first_year_cash']:,.0f}, EMI INR {money['emi']:,.0f}" for title,(_,result,money,_) in options.items()],
                     "Liquidity and pumping": [f"Yearly net cash (INR): {finance['yearly_cash']}", "Opening cash checked: "+str(finance["liquidity_checked"]),
-                        finance["pumping_reason"], f"Forecast reference: {finance['forecast']['reference'] if finance['forecast'] else 'unavailable'}",village],
+                        finance["pumping_reason"], f"Engine {VERSION}. Market and weather provenance: {village}", f"Forecast reference: {finance['forecast']['reference'] if finance['forecast'] else 'unavailable'}",village],
                     "Field steps and limitations": ["Before Kharif: confirm crop buyers and request an installed quote.",
                         "Before Rabi: review the winter crop mix and actual pumping with an adviser.",
                         f"Downside case: {terms.yield_shock_pct:g}% lower yields and {terms.price_shock_pct:g}% lower prices.",

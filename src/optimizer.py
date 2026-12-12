@@ -260,7 +260,7 @@ def optimize(base: FarmScenario, mode: str = "balanced",
                                irrigation=irr, residue=res, canal=base.canal,
                                rainfall=base.rainfall,
                                transplant_shift_days=base.transplant_shift_days)
-            scn = replace(scn, soil=base.soil, maize_price_inr_t=base.maize_price_inr_t, weather_delta_mm=base.weather_delta_mm)
+            scn = replace(scn, soil=base.soil, maize_price_inr_t=base.maize_price_inr_t, weather_delta_mm=base.weather_delta_mm, weather_season=base.weather_season)
             coef = linear_coefficients(scn)
             s = _score_block(mat_f, base.hectares, coef)
             s["risk"] = _risk(s, base.rainfall)
@@ -314,7 +314,7 @@ def optimize(base: FarmScenario, mode: str = "balanced",
                             canal=base.canal, rainfall=base.rainfall,
                             transplant_shift_days=base.transplant_shift_days)
 
-    best = replace(best, soil=base.soil, maize_price_inr_t=base.maize_price_inr_t, weather_delta_mm=base.weather_delta_mm)
+    best = replace(best, soil=base.soil, maize_price_inr_t=base.maize_price_inr_t, weather_delta_mm=base.weather_delta_mm, weather_season=base.weather_season)
     best_out = evaluate(best)
     base_out = evaluate(base)
     invested = (IRRIGATION_CAPEX_INR_PER_HA.get(str(top["irrigation"]), 0.0)

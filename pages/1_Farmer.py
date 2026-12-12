@@ -53,7 +53,7 @@ def _scn_tuple(s: FarmScenario) -> dict:
     return dict(name=s.name, district=s.district, hectares=s.hectares,
                 allocation=dict(s.allocation), irrigation=s.irrigation,
                 residue=s.residue, canal=s.canal, rainfall=s.rainfall,
-                transplant_shift_days=s.transplant_shift_days, soil=s.soil, maize_price_inr_t=s.maize_price_inr_t, weather_delta_mm=s.weather_delta_mm)
+                transplant_shift_days=s.transplant_shift_days, soil=s.soil, maize_price_inr_t=s.maize_price_inr_t, weather_delta_mm=s.weather_delta_mm,weather_season=s.weather_season)
 
 
 # ---------------------------------------------------------------------------
@@ -683,6 +683,10 @@ with T[6]:
 # ===========================================================================
 with T[7]:
     st.markdown("### 🤖 AI Climate Advisor")
+    if applied:
+        fin = applied["finance"]
+        st.write(f"Applied plan {applied['id']} · first-year net INR {fin['first_year_cash']:,.0f} · monthly EMI INR {fin['emi']:,.0f}")
+        st.caption(fin["pumping_reason"])
     recs = recommend(base, proposed=prop)
 
     st.markdown(
