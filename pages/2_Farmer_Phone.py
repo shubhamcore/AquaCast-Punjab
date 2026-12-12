@@ -47,7 +47,7 @@ PHONE_CSS = """
              justify-content:center; padding:8px 0 4px; }
 
   .dev{
-      width:330px; height:690px; background:#10151c; border-radius:44px;
+      width:min(330px,100%); height:690px; box-sizing:border-box; background:#10151c; border-radius:44px;
       padding:11px; box-shadow:0 26px 60px rgba(15,27,45,.34),
       0 0 0 1px rgba(255,255,255,.06) inset; position:relative; flex:none;
   }
@@ -207,7 +207,7 @@ def _render_phone(msg: str, screen: str, pkg, time_str: str = "9:41") -> str:
         <div class="sysline">Today</div>
         <div class="msg in">{_esc(msg)}<span class="t">Local preview</span></div>
         
-        <div class="msg in">
+        <div class="msg in" style="white-space:normal">
           <b>ਕਰਜ਼ਾ / लोन / Loan</b>
           <div class="card">Illustrative capital · ₹{pkg.gross_capex_inr:,.0f}<br>
             Assumed subsidy ₹{pkg.subsidy_inr:,.0f}<br>
@@ -260,7 +260,7 @@ st.markdown(
         "Message delivery mocked — Twilio / WhatsApp Business in production"),
     unsafe_allow_html=True)
 
-st.markdown(PHONE_CSS, unsafe_allow_html=True)
+st.html(PHONE_CSS)
 
 c = st.columns([1, 1, 1, 1])
 with c[0]:
@@ -313,7 +313,7 @@ with st.spinner("Computing advisory…"):
 
 l, r = st.columns([1.05, 1], gap="large")
 with l:
-    st.markdown(_render_phone(msg, screen, pkg), unsafe_allow_html=True)
+    st.html(_render_phone(msg, screen, pkg))
 with r:
     st.markdown("#### Why it looks like this")
     st.markdown(
