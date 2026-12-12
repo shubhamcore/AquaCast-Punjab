@@ -1,0 +1,2 @@
+/data/adaptive/*.csv -text
+/models/*.pth -text

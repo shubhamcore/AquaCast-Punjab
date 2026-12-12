@@ -7,7 +7,8 @@ pandas>=2.0
 scipy>=1.10
 
 # ---- deep learning -------------------------------------------------------------------
-torch @ https://download-r2.pytorch.org/whl/cpu/torch-2.14.1%2Bcpu-cp312-cp312-manylinux_2_28_x86_64.whl#sha256=5a6363570c753812540a05eb82380e329469cbe668643e88111414c12627711f
+torch @ https://download-r2.pytorch.org/whl/cpu/torch-2.14.1%2Bcpu-cp312-cp312-manylinux_2_28_x86_64.whl#sha256=5a6363570c753812540a05eb82380e329469cbe668643e88111414c12627711f ; sys_platform == "linux" and python_version == "3.12" and platform_machine == "x86_64"
+torch>=2.2 ; sys_platform != "linux" or python_version != "3.12" or platform_machine != "x86_64"
 
 # ---- geospatial ----------------------------------------------------------------------
 geopandas>=0.14
