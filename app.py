@@ -79,7 +79,7 @@ with st.sidebar:
         unsafe_allow_html=True)
 
     st.caption("AquaCast 3.0 · Punjab farm decision support")
-    st.caption("Finals build · Farm cash flow and phone advisory")
+    st.caption("Finals build · Farm cash flow, local prices and phone advisory")
 
 destination = st.navigation(list(pages.values()), position="sidebar", expanded=True)
 with st.sidebar:

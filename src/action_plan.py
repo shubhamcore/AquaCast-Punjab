@@ -188,6 +188,8 @@ def scenario_id(base, plan, terms):
     def farm_key(scenario):
         values = asdict(scenario)
         values.pop("name")
+        if not values["market_prices"]:
+            values.pop("market_prices")
         values["hectares"] = float(scenario.hectares)
         values["allocation"] = scenario.areas_ha()
         return values

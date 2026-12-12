@@ -137,10 +137,13 @@ class FarmScenario:
     maize_price_inr_t: float | None = None
     weather_delta_mm: float = 0.0
     weather_season: str = "Kharif"
+    market_prices: dict = field(default_factory=dict)
 
     def __post_init__(self):
         if not np.isfinite(self.hectares) or self.hectares <= 0:
             raise ValueError("Area must be positive and finite.")
+        if not isinstance(self.market_prices,dict) or any(k not in CROPS or type(v) not in (int,float) or not np.isfinite(v) or not 0<=v<=1000000 for k,v in self.market_prices.items()):
+            raise ValueError("Invalid local crop prices in INR/tonne.")
         if any(k not in CROPS or not np.isfinite(v) or v < 0 for k,v in self.allocation.items()):
             raise ValueError("Invalid crop allocation.")
         self.allocation = {k: area/self.hectares for k,area in self.areas_ha().items()}
@@ -264,6 +267,8 @@ def crop_gross(scn, key):
     crop = CROPS[key]
     if key == "maize" and scn.maize_price_inr_t is not None:
         return scn.maize_price_inr_t * crop.yield_t_ha
+    if key in scn.market_prices:
+        return scn.market_prices[key]*crop.yield_t_ha
     return crop.gross_inr_ha
 
 

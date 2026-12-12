@@ -23,7 +23,7 @@ The official May 2025 CGWB bulletin describes 27 monitoring sites in Sangrur, 32
 
 ## Data inventory and rights
 
-data_inventory.json identifies every bundled data file by path, size and SHA-256. Spreadsheets include parsed timestamps, units and row counts. Adaptive and replay CSVs report dates, observed weather days and missing cells. GIS files without publisher metadata have explicitly unknown reuse terms. The public application uses the supplied original datasets. Confirm original redistribution terms before a broader commercial release. The district-centre forecast refresh uses Open-Meteo. A manual dated maize quote can override the reference valuation. Live mandi ingestion is pending. [Official mandi data catalog](https://www.data.gov.in/catalog/current-daily-price-various-commodities-various-markets-mandi)
+data_inventory.json identifies every bundled data file by path, size and SHA-256. Spreadsheets include parsed timestamps, units and row counts. Adaptive and replay CSVs report dates, observed weather days and missing cells. GIS files without publisher metadata have explicitly unknown reuse terms. The public application uses the supplied original datasets. Confirm original redistribution terms before a broader commercial release. The district-centre forecast refresh uses Open-Meteo. User-supplied price histories can override all six crop valuations, with a separate direct maize quote option. Live mandi ingestion is pending. [Official mandi data catalog](https://www.data.gov.in/catalog/current-daily-price-various-commodities-various-markets-mandi)
 
 ## Field protocol
 

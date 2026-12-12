@@ -53,7 +53,7 @@ def _scn_tuple(s: FarmScenario) -> dict:
     return dict(name=s.name, district=s.district, hectares=s.hectares,
                 allocation=dict(s.allocation), irrigation=s.irrigation,
                 residue=s.residue, canal=s.canal, rainfall=s.rainfall,
-                transplant_shift_days=s.transplant_shift_days, soil=s.soil, maize_price_inr_t=s.maize_price_inr_t, weather_delta_mm=s.weather_delta_mm,weather_season=s.weather_season)
+                transplant_shift_days=s.transplant_shift_days, soil=s.soil, maize_price_inr_t=s.maize_price_inr_t, weather_delta_mm=s.weather_delta_mm,weather_season=s.weather_season,market_prices=s.market_prices)
 
 
 # ---------------------------------------------------------------------------

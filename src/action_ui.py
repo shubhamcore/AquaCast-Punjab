@@ -87,6 +87,24 @@ def render_action_plan(default):
         st.session_state.pop("applied_action_plan",None)
         st.session_state.pop("previous_action_plan",None)
     with st.expander("Farm profile and affordability", expanded="action_request" not in st.session_state):
+        from .market import read_quotes,farm_gate_prices
+        history_file=st.file_uploader("Optional local market history (CSV, INR/quintal)",type=["csv"])
+        local_prices={}
+        market_note=""
+        if history_file:
+            try:
+                quotes=read_quotes(history_file.getvalue())
+                market=st.selectbox("Market in price file",sorted(quotes.market.unique()))
+                deduction=st.number_input("Total transport, fees and handling (INR/quintal)",0.0,100000.0)
+                local_prices=farm_gate_prices(quotes,market,deduction)
+                latest=quotes.loc[quotes.market==market].drop_duplicates("crop",keep="last")
+                market_note=f"{market}; user-supplied modal quotes less INR {deduction:g}/quintal; "+", ".join(f"{r.crop} {r.date.date()}" for r in latest.itertuples())
+                st.dataframe(quotes.loc[quotes.market==market],hide_index=True)
+                st.caption(market_note+". Price history does not establish procurement.")
+            except (ValueError,TypeError,AttributeError,UnicodeError) as exc:
+                st.error(f"Price history could not be used. {exc}")
+                return default,None,None
+        st.caption("Price CSV columns: crop, market, date, min_inr_q, modal_inr_q, max_inr_q. Use paddy, maize, cotton, wheat, pulses or oilseeds. Latest quote for each crop in the selected market is used when you analyze.")
         with st.form("action_profile"):
             left, right = st.columns(2)
             with left:
@@ -143,7 +161,9 @@ def render_action_plan(default):
             return default, None, None
         delta = 0.0
         weather_season = "Kharif"
-        context = [village, "Local maize quote: "+source if price is not None else "Illustrative crop-library prices"]
+        context = [village, "Local maize quote: "+source if price is not None else "Crop-library prices for crops without a quote"]
+        if market_note:
+            context.append(market_note)
         if weather:
             try:
                 from .data_quality import get_weather
@@ -162,7 +182,7 @@ def render_action_plan(default):
         village = " | ".join(filter(None,context))
         base = replace(default, allocation={"paddy": paddy / 100, "maize": 1 - paddy / 100,
                                             "wheat": wheat / 100, "oilseeds": 1 - wheat / 100},
-                       irrigation=irrigation, residue=residue, canal=canal, rainfall=rain, soil=soil, maize_price_inr_t=price, weather_delta_mm=delta,weather_season=weather_season)
+                       irrigation=irrigation, residue=residue, canal=canal, rainfall=rain, soil=soil, maize_price_inr_t=price, weather_delta_mm=delta,weather_season=weather_season,market_prices=local_prices)
         terms = Terms(budget=budget, monthly_limit=monthly, annual_debt=debt,
                       input_shock_pct=cost_shock,extra_pumping_inr_m3=energy_cost,starting_cash=opening,reserve=reserve,household=household,subsidy_delay=subsidy_delay,sale_delay=sale_delay,
                       pump_depth=depth,intake=intake,flow=flow,hours=hours,
