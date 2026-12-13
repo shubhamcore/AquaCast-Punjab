@@ -139,6 +139,10 @@ class FarmScenario:
     weather_season: str = "Kharif"
     market_prices: dict = field(default_factory=dict)
 
+    def __setstate__(self, state):
+        # Older Streamlit cache entries predate market/season-specific overrides.
+        self.__dict__.update({"market_prices":{}, "weather_season":"Kharif", **state})
+
     def __post_init__(self):
         if not np.isfinite(self.hectares) or self.hectares <= 0:
             raise ValueError("Area must be positive and finite.")

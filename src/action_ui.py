@@ -15,7 +15,7 @@ from .farm_twin import evaluate
 
 
 @st.cache_data(show_spinner="Checking crop plans against your cash-flow limits…", max_entries=24)
-def cached_alternatives(base, terms):
+def cached_alternatives(base, terms, calculation_schema):
     return alternatives(base, terms)
 
 
@@ -67,7 +67,7 @@ def render_action_plan(default):
                 records=[]
                 for uploaded_case in files:
                     farm, limits, objective, _ = restore(uploaded_case.getvalue())
-                    cases, _, _ = cached_alternatives(farm,limits)
+                    cases, _, _ = cached_alternatives(farm,limits,"3.0-market-history")
                     if objective not in cases:
                         records.append({"File":uploaded_case.name,"Result":"No feasible matching option"})
                         continue
@@ -198,7 +198,7 @@ def render_action_plan(default):
         st.session_state.pop("applied_action_plan", None)
         return default, None, None
     _, base, terms, priority, village, generated = request
-    options, count, eligible = cached_alternatives(base, terms)
+    options, count, eligible = cached_alternatives(base, terms,"3.0-market-history")
     st.caption(f"{eligible:,} feasible of {count:,} agronomically screened candidates. Options may select the same crop plan.")
     if not options:
         from .adaptive import issue_forecast
