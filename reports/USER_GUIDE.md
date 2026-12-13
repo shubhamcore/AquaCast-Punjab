@@ -19,7 +19,7 @@ Use a 64-bit Python installation in a virtual environment. Run the following com
 3. Analyze. Compare options across pumping, capital, EMI and cash. A water-saving choice might leave less cash in year one than keeping the current rotation. Show the adviser that difference. Confirm a buyer and installed quote before acting.
 4. Apply Recommended Plan. Read its ID in Farmer, Climate Finance and Farmer Phone. The Climate Operations farm case references that ID separately from the district portfolio assumptions. Forecast Lab lets an adviser independently inspect providers, dates, data provenance and the original replay.
 5. Save Scenario JSON to keep the case across restarts. Reopen the file in Farmer with its district and area selected, then recalculate. Compare two saved files side by side. The output is recomputed from inputs. Opening a file never trusts a stored loan or prediction. To forget a case, clear the session and delete the downloaded file using your device. Sharing a JSON or PDF also shares its entered village and price-source text.
-6. Choose the report, CSV or JSON under the displayed comparison. If viewing a different alternative, its ID is displayed with the exports. Select the active alternative to download its report. Use Farmer Phone to read the advisory in Punjabi, Hindi or English. The external WhatsApp client controls sending.
+6. Download the PDF, standalone Unicode case report, summary CSV, monthly CSV or JSON. All case exports are pinned to the applied ID; before applying they use the displayed comparison. The candidate catalogue covers the entire eligible grid. Use Farmer Phone to read the advisory in Punjabi, Hindi or English. The external WhatsApp client controls sending.
 
 ## Recovery and demonstration fallback
 

@@ -20,14 +20,14 @@ Use the first three minutes above. For minute four, compare the adaptive 30/60/9
 1. **What decision does it support?** Choosing a feasible crop/irrigation transition.
 2. **Who uses it?** Farmers, advisers and regional planning teams through separate views.
 3. **Where is the pilot?** Sangrur, Ludhiana and Moga.
-4. **What is measured?** Supplied station rainfall, temperatures and manual well observations where recorded.
+4. **What is measured?** Supplied station rainfall, temperature, manual readings and the newly sourced six-hourly Punjab groundwater telemetry sample.
 5. **Is there an actual reading every day?** The district daily water-level series is reconstructed.
 6. **How old is the input?** Forecast Lab shows the last input date and its age.
 7. **Does weather refresh the groundwater?** The optional five-day district forecast updates the active seasonal irrigation scenario. The groundwater reference date stays fixed.
 8. **Which horizons are supported?** 30, 60 and 90 days.
 9. **How are models compared?** Identical reconstructed targets and origins against persistence, seasonal naive and linear trend.
 10. **What is R²?** A measure of variance explained relative to a constant-mean comparison.
-11. **Is the checkpoint field validated?** Field validation is pending for both checkpoints.
+11. **Is the checkpoint field validated?** The released adaptive points now have a retrospective conditional well-change test at one origin. Checkpoint-specific prospective accuracy is open.
 12. **Why keep the original model?** It reproduces the historical replay users already tested.
 13. **What changed in training?** The research checkpoint uses disjoint chronological windows and training-only scaling.
 14. **What changed in reconstruction?** It fixes climate and groundwater calibration to the training cutoff and uses a training-fitted demand scale.
@@ -43,7 +43,7 @@ Use the first three minutes above. For minute four, compare the adaptive 30/60/9
 24. **How are subsidies handled?** The farmer can enter a verified amount, capped at the eligible equipment cost.
 25. **How do you avoid double-counting loan principal?** The series deducts EMI once and records cash down at the start.
 26. **How are interest-free loans handled?** Principal is divided by the number of months.
-27. **Can you stress prices and yields?** Yes, through joint percentage downside scenarios.
+27. **Can you stress prices and yields?** Yes, through three monthly ledgers with yield, prices, input costs, weather-related pumping and payment timing.
 28. **Are the buyers verified?** Buyer and procurement confirmation is a field step.
 29. **Can you guarantee crop income?** Income remains a scenario estimate and depends on yield, costs and realized price.
 30. **How do reports match the screen?** PDF, CSV and JSON use the same finance object and scenario ID.
@@ -58,17 +58,17 @@ Use the first three minutes above. For minute four, compare the adaptive 30/60/9
 39. **What is the best first field test?** Record a dated farmer decision, check it with an adviser, then verify what happened.
 40. **What would make it production-ready?** Held-out measured validation, verified local data and a supervised field pilot.
 41. **Which provider runs for Sangrur at 90 days?** The chronological research LSTM won the earlier validation comparison for the latest configuration.
-42. **How many actual well readings did you find?** Thirty-one unique station-date measurements from ten station series. The last reading was 1 January 2024.
-43. **Is 94.6% coverage an accuracy score?** It is the fraction of reconstructed targets inside the selected 90-day interval in one Sangrur fold. Its full width is 0.401 m.
-44. **Where did calibration fall short?** Moga's selected 90-day interval covered 83.2% in fold two. Some other intervals covered every target, so sharpness also needs review.
+42. **How many actual well readings did you find?** The original manual inventory had 31 readings in 10 wells. A separate archive adds 160 matched station/horizon comparisons at 88 wells, using 1,093 underlying timestamp rows.
+43. **Is interval coverage a point accuracy score?** Coverage measures the fraction inside an interval. Compare width and RMSE separately. The original Sangrur 30-day band covered 4 of 34 wells and the new district band covered none.
+44. **Where did calibration fall short?** Seasonal calibration reduced mean width from 0.497 to 0.463 m across 18 historical cells. Twelve still covered every target, and all six station comparisons had worse coverage after narrowing.
 45. **Why does the model choice change?** Ranking uses earlier district- and horizon-specific error. Seasonal change can outperform an LSTM.
 46. **What physically caps pumping?** Measured discharge times available hours, with a more conservative guardrail for a stressed intake or stale signal.
 47. **Can higher profit conceal a shortfall?** Yes. Enter opening cash and reserve to check monthly balances before harvest.
 48. **Does the balanced option maximize profit?** It weighs after-debt cash 45%, water 35% and climate emissions 20% after feasibility filters.
 49. **What if the farmer wants income first?** Choose Maximum Income and compare the change in withdrawals and affordability against Balanced Sustainability.
-50. **How much is the balanced example's year-one sacrifice?** About INR 6,450 versus keeping the current rotation, while modelled pumping falls by 6,976 m³/year.
-51. **Does that justify switching?** It depends on the farmer's priorities. The five-year incremental equity NPV is approximately minus INR 4,804 under the default assumptions.
-52. **What market check matters most in this demo?** The balanced option includes cotton. Confirm the local buyer, variety, harvest labour and sale price with an adviser before proposing a switch.
+50. **How much does the new balanced example gain?** Modelled pumping falls 5,230 m³/year with a normal year-one advantage of just INR 136. The historical cotton alternative lost approximately INR 6,450 in year one.
+51. **Does that justify switching?** It depends on the farmer's priorities. The new reference case has INR 30,470 five-year NPV; severe year-one cash is negative INR 42,237. An adviser and grower must check actual constraints.
+52. **What market check matters most in this demo?** The new balanced option includes maize, oilseeds and pulses. Verify actual prices and buyers. Expanding cotton additionally requires local suitability and a current dated offer.
 53. **Can I reproduce the displayed numbers?** Load the 2 ha Sangrur demo and match the scenario ID in deck_facts.json. Download its CSV and compare with the PDF and Phone.
 54. **What happens on loss of internet?** The Windows release calculates locally. Weather refresh, online map tiles and external sharing need a connection.
 55. **How do you prevent private data going into the public repository?** Scenarios are saved as user-controlled local downloads. The supplied case is illustrative; keep interviews outside of public release files.
@@ -79,8 +79,8 @@ Use the first three minutes above. For minute four, compare the adaptive 30/60/9
 |---|---|---|
 | 0:00–0:25 | Load demo for Sangrur, 2 ha | “Can this grower cut pumping and still afford the change?” The grower is illustrative. |
 | 0:25–0:50 | Show the dated 90-day provider and reference | Reconstructed district skill and measured well coverage answer different questions. |
-| 0:50–1:25 | Compare Balanced Sustainability with Maximum Income | Balanced cuts modelled pumping from 18,000 to 11,024 m³/year. The table lets the grower choose a different priority. |
-| 1:25–1:55 | Read first-year cash and the switching cost | Annual cash is about INR 131,516. After INR 7,000 transition cost the first year gives about INR 124,516, below the INR 130,966 current plan. |
+| 0:50–1:25 | Compare Balanced Sustainability with Maximum Income | Balanced cuts modelled pumping from 18,000 to 12,770 m³/year. The table lets the grower choose a different priority. |
+| 1:25–1:55 | Read first-year cash and the switching cost | Annual cash is about INR 141,102. After INR 10,000 transition cost, year one gives INR 131,102 against INR 130,966 for keeping the current rotation. Show the severe year-one loss of INR 42,237. |
 | 1:55–2:30 | Apply plan, open Punjabi Phone and compare ID | Point to the same year-one cash and EMI. Use the preview offline. |
 | 2:30–3:00 | Open the PDF and close on field evidence | “I would ask a local buyer for a quote and verify the intended action with the farmer and adviser.” |
 

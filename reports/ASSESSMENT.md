@@ -1,20 +1,18 @@
-# Independent-style release assessment
+# Judge-style assessment · AquaCast 3.1
 
-This is a coding-agent review using the supplied 2.0 rubric. The reviewer also built the release. No external judge, agronomist or grower has scored it.
+**89/100** is the release author's assessment on the prior nine-category rubric. The independent 3.0 audit supplied by the owner scored 86/100. The reviewers differ, so a precise three-point improvement cannot be attributed to the software alone.
 
-| Category | Max | 2.0 | 3.0 | Evidence and deduction |
-|---|---:|---:|---:|---|
-| Problem relevance | 10 | 10 | 10 | A dated farm transition connects pumping and household affordability. Real urgency still needs to be documented for the chosen farmer. |
-| Innovation | 15 | 14 | 14 | A forecast-sensitive pump limit and seasonal cash screen can reject the same investment for different reasons. Differentiation has not been tested with adopters. |
-| Features and functionality | 15 | 14 | 14 | Four screens, five providers, saved-case replay and finance exports. Verified market and equipment coverage is limited. |
-| AI and forecasting | 15 | 10 | 12 | Five candidates, disjoint selection/calibration/outer evaluation and hashes. Temporal correlation, overcoverage and reconstructed targets limit inference. |
-| Data quality and scientific validation | 15 | 10 | 10 | File-level inventory and dated well audit. No independent same-station outer observations or prospective validation. |
-| UI/UX and farmer accessibility | 10 | 8 | 8 | Three-language phone flow and downloadable action plan. No genuine usability trial or accessibility certification. |
-| Environmental and economic impact | 10 | 8 | 8 | Monthly liquidity and a negative-NPV water-saving example make the trade-off explicit. Real withdrawals, savings and receipts remain unmeasured. |
-| Deployment and reliability | 5 | 4 | 4.5 | Windows runtime, source parity, regression suite and release checks. Free hosting can sleep and offline maps can lack basemaps. |
-| Documentation and presentation | 5 | 4 | 4.5 | Editable 18-slide story, PDF, source-derived numbers, field protocol and 55 judge questions. Venue rehearsal and external review remain open. |
-| **Total** | **100** | **82** | **85** | The clearest remaining opportunity is verification against a real decision and new measurements. |
+| Dimension | Points | Basis |
+|---|---:|---|
+| Problem relevance | 10/10 | Real decision with water, budget, credit and timing consequences for Punjab growers. |
+| Innovation | 14/15 | Farmer can compare keeping the current farm with feasible changes under local market, water and liquidity constraints. Alternatives remain a finite search. |
+| Functionality | 15/15 | Four working screens, traceable case, phased transitions, exports, monthly risk and user-controlled field records. |
+| AI and forecasting | 12/15 | Preserved trained models, horizon-specific selection and chronological calibration. Individual wells have poor interval coverage. |
+| Data and scientific validation | 12/15 | Independent source, 88 wells, 160 exact-date comparisons and persistence. One origin, spatial dependence and uncertain sign/datum limit generalization. |
+| User experience | 9/10 | Offline, multilingual phone view and one applied case across channels. Genuine farmer usability remains to be measured. |
+| Economic and environmental impact | 8/10 | Shows working-capital needs and scenarios where a plan loses money. Farm-level pumping and realized cash changes remain unmeasured. |
+| Deployment and reliability | 4/5 | Portable runtime, local files, free deployment and reproducible checks. Free-tier sleep and venue hardware remain operational constraints. |
+| Communication and reproducibility | 5/5 | Editable 18-slide deck, PDF, field template, source and explicit adverse outcomes. |
+| **Total** | **89/100** | **No official RISE ranking or selection prediction.** |
 
-**Nine out of ten would require evidence beyond this software audit.** Before showing the app, record one actual deadline, intended decision, local price or installed quote and the maximum affordable cash exposure. Show the grower two defensible alternatives, including retaining the original plan. Have an adviser check agronomic fit. Follow up on the date and record what actually happened, including a decision to defer or no added value. A phone interview works for that decision test. Pumped volume, receipts and forecast accuracy need measurements or documents over time.
-
-**Audit discoveries addressed.** An independent pass through the decision path found crop-table returns that still used the reference maize price, a manual phone finance package after applying a plan, replay diagnostics using an active-provider frame, missing end-of-season liquidity timing, and a ranking based on approximate crop coefficients. The release uses exact farm outcomes for the final weighted comparison, prints the first-year cost relative to retaining the rotation, and fingerprints the model and data in the scenario ID. The public-vs-local export comparison checks for a stale hosted instance.
+For a stronger competition case, freeze a dated recommendation and an intended decision before demoing. Add one real downstream decision or documented deferral, an adviser review and consent. For scientific improvement, freeze new forecasts at multiple dates and evaluate independently matched station changes with a confirmed sign and datum. Both advances require evidence outside the release.

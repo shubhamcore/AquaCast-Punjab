@@ -1,6 +1,6 @@
 {
   "version": "3.1.0",
-  "generated": "2026-12-13T09:09:13.465364+00:00",
+  "generated": "2026-12-13T09:12:36.713824+00:00",
   "case": "Illustrative Sangrur 2 ha cash-only demo",
   "scenario_id": "0101322d8755",
   "baseline": {
@@ -465,14 +465,14 @@
       "radius": 0.21352883911132636,
       "pooled_radius": 0.20050985717773528,
       "coverage": 94.02173913043478,
-      "field_coverage": 11.76470588235294,
+      "field_coverage": 0.0,
       "field_stress_m": 2.516800000000006,
       "rmse": 0.09820016982087125,
       "reference": "2026-10-02",
       "current": 33.731,
       "data_version": "e5c4d1b15fbf",
       "version": "3.1",
-      "generated": "2026-12-13T09:08:53+00:00"
+      "generated": "2026-12-13T09:12:12+00:00"
     }
   }
 }

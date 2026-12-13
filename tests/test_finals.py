@@ -99,6 +99,20 @@ class Finals(unittest.TestCase):
             with self.assertRaises(ValueError):clean(r)
         for a in ({"paddy":.5},{"alien":1},{"paddy":float("nan")}):
             with self.assertRaises(ValueError):verify_shares(a)
+    def test_existing_debt_actual_due_month(self):
+        debt=[dict(date="2026-07-01",inr=12000)]
+        actual=replace(self.b,field_record={"cycle_start":"2026-06-01","debt_payments":debt})
+        f=benchmark(actual,self.t)[2];b=benchmark(self.b,self.t)[2]
+        self.assertAlmostEqual(b["monthly_flow"][1]-f["monthly_flow"][1],12000)
+        self.assertAlmostEqual(b["annual_cash"]-f["annual_cash"],12000)
+    def test_blocked_retain_remains_comparison(self):
+        f=benchmark(self.b,replace(self.t,pump_depth=33,intake=32))[2]
+        self.assertEqual(f["pumping_cap_m3"],0);self.assertFalse(f["feasible"])
+    def test_unicode_case_feedback_roundtrip(self):
+        from src.case_report import case_html
+        data=dict(id="QA",profile="illustrative",priority="Retain current rotation",version="3.1.0",generated="QA",baseline=dict(hectares=2,field_record={"feedback":"किसान < QA"}),finance=self.f,terms={},sections={"QA":["ਪੰਜਾਬ"]})
+        html=case_html(data)
+        self.assertIn("किसान &lt; QA",html);self.assertIn("ਪੰਜਾਬ",html)
     def test_historical_quote_units(self):
         data=read_quotes((ROOT/"data/punjab_historical_kapas.csv").read_bytes())
         self.assertEqual(farm_gate_prices(data,"Gidderbaha",32)["cotton"],76000)

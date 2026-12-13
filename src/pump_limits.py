@@ -13,7 +13,7 @@ def pump_limit(forecast, baseline_draft, *, depth=None, intake=None, flow=None, 
     if depth is not None and intake is not None and intake <= depth:
         return bounded(0, "Measured water is at or below the intake. Verify access before committing.")
     from math import isfinite
-    complete=forecast and all(type(forecast.get(k)) in (int,float) and isfinite(forecast[k]) for k in ("point","current","radius","coverage")) and forecast["radius"]>=0 and 0<=forecast["coverage"]<=100
+    complete=forecast and all(type(forecast.get(k)) in (int,float) and isfinite(forecast[k]) for k in ("point","current","radius")) and forecast["radius"]>=0
     if not complete:
         if depth is not None and intake is not None and intake-depth <= margin:
             return bounded(0,"Unverified intake margin. Pause pumping plans until a dated field check.")
@@ -21,7 +21,8 @@ def pump_limit(forecast, baseline_draft, *, depth=None, intake=None, flow=None, 
         return bounded(baseline_draft, "Limited forecast evidence: avoid increasing annual pumping.")
     change = forecast["point"] - forecast["current"]
     upper_change = max(0,change + max(forecast["radius"],forecast.get("pooled_radius",0)),forecast.get("field_stress_m",0))
-    low_quality = min(forecast["coverage"],forecast.get("field_coverage",100)) < 80
+    coverage=forecast.get("coverage")
+    low_quality = type(coverage) not in (int,float) or not isfinite(coverage) or not 0<=coverage<=100 or min(coverage,forecast.get("field_coverage",100)) < 80
     if depth is not None and intake is not None:
         remaining = intake - depth - upper_change
         if remaining <= 0:

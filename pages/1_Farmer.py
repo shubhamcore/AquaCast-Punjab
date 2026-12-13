@@ -367,7 +367,7 @@ with T[3]:
     prop = FarmScenario(name="Proposed", district=district, hectares=hectares,
                         allocation=alloc, irrigation=irrigation, residue=residue,
                         canal=canal, rainfall=rainfall,
-                        transplant_shift_days=shift)
+                        transplant_shift_days=shift,soil=base.soil,field_record=base.field_record,market_prices=base.market_prices,maize_price_inr_t=base.maize_price_inr_t,weather_delta_mm=base.weather_delta_mm,weather_season=base.weather_season)
     if applied:
         st.caption("Showing applied plan. Restore the current farm to explore manual sliders.")
         prop = active

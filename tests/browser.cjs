@@ -5,11 +5,12 @@ const assert=require('node:assert/strict');
  const browser=await chromium.launch({headless:true,executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',args:['--disable-background-networking','--disable-gpu']});
  const page=await browser.newPage({acceptDownloads:true});
  const origin=process.env.AQUACAST_URL || 'https://aquacast-rise-full.streamlit.app/';
+ if(process.env.AQUACAST_OFFLINE==='1')await page.context().route('**/*',route=>{const u=new URL(route.request().url());return ['localhost','127.0.0.1'].includes(u.hostname)||['data:','blob:','about:'].includes(u.protocol)?route.continue():route.abort()});
  try{
   await page.goto(origin,{waitUntil:'domcontentloaded',timeout:90000});
   let app;
   for(let i=0;i<100&&!app;i++){
-   for(const frame of page.frames())if(await frame.getByTestId('stSidebar').getByText('Finals build · Farm cash flow, local prices and phone advisory').count() && await frame.getByTestId('stFileUploader').filter({hasText:'Optional local market history'}).count())app=frame;
+   for(const frame of page.frames())if(await frame.getByTestId('stSidebar').getByText('AquaCast 3.1 · Punjab farm decision support').count() && await frame.getByTestId('stFileUploader').filter({hasText:'Optional local market history'}).count())app=frame;
    if(!app && i>0 && i%8===0)await page.reload({waitUntil:'domcontentloaded'});
    if(!app){for(const frame of page.frames()){const wake=frame.getByText(/Yes, get this app back up/i).first();if(await wake.isVisible().catch(()=>false)){await wake.click({timeout:6000}).catch(()=>{});console.log("Requested free-tier wake");break}}if(i%6===0)console.log('Startup:',(await page.locator('body').innerText()).slice(0,240));await page.waitForTimeout(4000)}
   }
@@ -30,9 +31,17 @@ const assert=require('node:assert/strict');
   const ledgerDownload=page.waitForEvent('download');await app.getByText('Monthly stress ledger CSV',{exact:true}).click();
   const ledger=await fs.readFile(await (await ledgerDownload).path(),'utf8');assert.ok(ledger.includes('Severe')&&ledger.includes(facts.scenario_id)&&ledger.trim().split(/\r?\n/).length===181);
   console.log('Monthly export: 180 rows, three scenarios, applied ID matched.');
+  const caseDownload=page.waitForEvent('download');await app.getByText('Case study · print or save (Hindi / Punjabi supported)',{exact:true}).click();
+  const caseText=await fs.readFile(await (await caseDownload).path(),'utf8');assert.ok(caseText.includes(facts.scenario_id)&&caseText.includes('Awaiting dated follow-up'));
+  console.log('Standalone field case downloaded with applied ID and missing-feedback label.');
+  const jsonDownload=page.waitForEvent('download');await app.getByText('Scenario JSON',{exact:true}).click();
+  const jsonFile=await jsonDownload;
+  const exported=JSON.parse(await fs.readFile(await jsonFile.path(),'utf8'));
+  assert.equal(exported.id,facts.scenario_id);assert.equal(exported.version,'3.1.0');assert.ok(Math.abs(exported.finance.first_year_cash-facts.finance.first_year_cash)<.01);
+  console.log('Downloaded scenario JSON with matching cash and ID.');
   const pdfDownload=page.waitForEvent('download',{timeout:45000});
   await app.getByText('Download Complete Farm Action Plan',{exact:true}).first().click();
-  const farmPdf=await pdfDownload;
+  const farmPdf=await pdfDownload;console.log('PDF transfer',farmPdf.suggestedFilename(),await farmPdf.failure());
   assert.equal((await fs.readFile(await farmPdf.path())).subarray(0,5).toString(),'%PDF-');
   console.log('Downloaded real PDF',farmPdf.suggestedFilename());
   assert.equal(await sidebar.getByText('Presentation',{exact:true}).count(),0);

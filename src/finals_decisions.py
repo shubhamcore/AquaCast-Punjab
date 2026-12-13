@@ -8,7 +8,14 @@ from .action_plan import cashflow
 def benchmark(base,terms):
     outcome=evaluate(base)
     money=cashflow(base,base,outcome,outcome,terms)
-    money.update(forecast=None,pumping_cap_m3=None,pumping_reason="Existing rotation is a comparison. Check water access and reserves independently.")
+    from .adaptive import issue_forecast
+    from .pump_limits import pump_limit
+    try:outlook=issue_forecast(base.district)[-1]
+    except (OSError,ValueError,KeyError):outlook=None
+    limit=pump_limit(outlook,outcome.gw_draft_m3,depth=terms.pump_depth,intake=terms.intake,flow=terms.flow,hours=terms.hours)
+    within=limit.cap_m3 is None or outcome.gw_draft_m3<=limit.cap_m3+1e-6
+    if terms.flow is not None and terms.hours is not None:within=within and all(v["pumping_m3"]<=terms.flow*terms.hours+1e-6 for v in money["monthly_cases"].values())
+    money.update(forecast=outlook,pumping_cap_m3=limit.cap_m3,pumping_reason=limit.reason,feasible=bool(money["feasible"] and within))
     return base,outcome,money,0
 
 def frontier(records):

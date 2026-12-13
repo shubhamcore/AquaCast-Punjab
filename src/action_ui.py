@@ -267,6 +267,7 @@ def render_action_plan(default):
         fc = finance["forecast"]
         st.caption(f"Historical district reference {fc['reference']} · {fc['model']} +{fc['horizon']} days · held-out interval coverage {fc['coverage']:.1f}%")
     st.caption(f"Matched downside: baseline INR {finance['baseline_stressed']:,.0f}/yr, option INR {finance['stressed_cash']:,.0f}/yr. Change price, yield, input costs or payment delay to test what reverses this decision.")
+    if not finance["feasible"]:st.warning("This reference breaches one or more constraints. Review the figures or export the case to document deferral.")
     summaries=monthly_chart(finance,terms)
     thresholds=break_even(base,plan,finance,terms)
     with st.expander("What price, yield or transition support would close the gap?"):
@@ -282,7 +283,7 @@ def render_action_plan(default):
     st.caption("Balanced ranks feasible plans on relative changes from this farm: 45% cash, 35% groundwater and 20% emissions.")
     st.caption("Before committing, confirm local prices, buyers, equipment compatibility and the installed quote. Check crop dates with your adviser.")
     saved = st.session_state.get("applied_action_plan")
-    if st.button("Apply Recommended Plan", type="primary",disabled=label=="Retain current rotation" and not eligible):
+    if st.button("Apply Recommended Plan", type="primary",disabled=not finance["feasible"]):
         st.session_state["previous_action_plan"] = saved
         saved = {"id": plan_id, "base": asdict(base), "plan": asdict(plan), "finance": finance,
                  "terms": asdict(terms), "label": label, "context":village, "version":VERSION,"generated":generated}
@@ -322,13 +323,15 @@ def render_action_plan(default):
                         "Sources: AquaCast crop library and district priors. See Forecast Lab for the district-level historical replay.",
                         "These are illustrative annual cash flows and modelled estimates. The report contains no verified emissions credits or loan approval."]})
     data["sections"]["Field case and evidence"]=[f"{k}: {v}" for k,v in base.field_record.items()] or ["Illustrative reference. No field case entered."]
-    data["sections"]["Downside and working capital"]=[str(x) for x in summaries]
-    data["sections"]["First-year price and yield parity"]=[str(x) for x in thresholds]
+    data["sections"]["Downside and working capital"]=[f"{name}: year-one INR {v['first_year_cash']:,.0f}; opening cash needed INR {v['seasonal_opening_cash']:,.0f} for the first season and INR {v['required_opening_cash']:,.0f} for the full term." for name,v in finance["monthly_cases"].items()]
+    data["sections"]["First-year price and yield parity"]=[f"{r['crop']}: INR {r['break_even_INR_t']:,.2f}/tonne or {r['break_even_t_ha']:.3f} tonnes/hectare with other inputs held fixed." for r in thresholds]
     data["sections"]["Decision limits"]=["Reported field inputs are user-supplied. Unentered items use model assumptions. A field quote or assessment needs independent verification. District replay is not a live well forecast."]
     if saved and saved["id"]==plan_id:
         saved["export"]=data
     if saved and saved.get("export"):
         data=saved["export"];plan_id=data["id"];finance=data["finance"]
+    from .case_report import case_html
+    st.download_button("Case study · print or save (Hindi / Punjabi supported)",case_html(data),f"aquacast-{plan_id}-case.html","text/html",on_click="ignore")
     ledger_rows=[dict(id=plan_id,version=VERSION,scenario=case,month=idx+1,net_INR=flow,closing_INR=(row["monthly_balance"][idx] if row["monthly_balance"] else None)) for case,row in finance["monthly_cases"].items() for idx,flow in enumerate(row["monthly_flow"])]
     st.download_button("Monthly stress ledger CSV",pd.DataFrame(ledger_rows).to_csv(index=False),f"aquacast-{plan_id}-monthly.csv","text/csv",on_click="ignore")
     pdf, js, csv = st.columns(3)

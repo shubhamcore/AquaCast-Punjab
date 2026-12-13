@@ -1,32 +1,30 @@
-# What AquaCast can establish
+# Scientific validation · AquaCast 3.1
 
-## District reconstruction and model selection
+**Decision boundary.** AquaCast can compare plausible farming plans. It cannot forecast the safe yield of a particular borewell. A farm-specific decision needs measured intake, groundwater depth, discharge, available pumping hours, recent operating drawdown and an adviser.
 
-The original LSTM checkpoint and its historical replay remain available. The second checkpoint was trained on earlier windows through 31 May 2023. Early stopping used June–December 2023. Temperature, rain, crop demand and district priors drive the reconstructed daily target. The district curve is a model output even on days with measured weather. Rain and temperature are blended station inputs. Gap-filled values remain identified in the source columns.
+## Frozen external check
 
-The five candidates are persistence, previous-season level, the change relative to the previous season, a training-only linear trend and the chronological LSTM. Horizon-specific validation RMSE selects a provider, then a separate calibration period supplies the 90% absolute-error radius at rank ceil(0.90 × (n+1)), capped at the calibration sample size. Positive error means an overestimate of depth below ground. The same issue/target pairs are used for all five methods within each comparison. Sequences reserve the longest horizon, including in shorter-horizon tests.
+The original manual inventory still has 31 observations in 10 monitoring wells with zero eligible exact outer-fold pairs. We located a separate Punjab Ground Water Department six-hourly telemetry source on NWIC. The retrieved file contains 1,220,044 rows and includes observations through 12 December 2026 in all three districts. The release includes 1,093 source rows for the three test dates, daily matching protocol, raw-source hash and pair-level residuals. This newer archive does not update the district reconstruction ending 2 October 2026. [Punjab telemetry resource](https://nwdp.nwic.gov.in/en/dataset/ground-water-level-telemetry-hourly-punjab-ground-water-department/resource/bb91daa1-98e5-4870-ba07-f93806c8dbea)
 
-| Outer evaluation | Selection period | Interval calibration | Subsequent evaluation targets |
-|---|---|---|---|
-| Fold 1 | Jan–Jun 2024 | Jul–Dec 2024 | 2025 |
-| Fold 2 | 2024 | 2025 | Jan–2 Oct 2026 |
+We evaluated already frozen October district forecasts retrospectively. For each station we compared predicted district change with the station's observed change between exact dates. Count a station once per horizon. Use median within each day and exclude mixed-sign or nonnegative endpoints. Treat a more negative level as deeper and report reverse-sign sensitivity. The archive describes level in metres; its station datum and sign convention require publisher confirmation. Records from one origin and nearby wells are correlated.
 
-Each block excludes any issue date whose target falls beyond its boundary. Fold 2 can use older material that had become historical by its issue date. The raw periods were already available to the 2.0 research team. These are retrospective, nested temporal comparisons. Adjacent daily origins are correlated, and residuals can shift by season. Coverage near 100% can signal an unnecessarily wide interval. A new prospective holdout is still needed.
+| District | Horizon | Matched wells | Archived district interval covering wells | New district interval covering wells |
+|---|---:|---:|---:|---:|
+| Sangrur | 30 d | 34 | 11.8% | 0.0% |
+| Sangrur | 60 d | 33 | 15.2% | 9.1% |
+| Ludhiana | 30 d | 28 | 21.4% | 10.7% |
+| Ludhiana | 60 d | 27 | 29.6% | 18.5% |
+| Moga | 30 d | 21 | 19.0% | 4.8% |
+| Moga | 60 d | 17 | 17.6% | 5.9% |
 
-**Read the evidence.** model_scores.csv contains 90 rows, covering every district, horizon, model and fold. adaptive.json gives exact issue dates, target dates, sample counts, RMSE, MAE, signed bias, R², directional agreement, interval widths, coverage and artifact hashes. The latest selected intervals cover 83.2–100% of the reconstructed targets. At 90 days in Sangrur, the LSTM has 0.098 m RMSE and 94.6% coverage for a 0.401 m full width across 184 overlapping origins. Moga at 90 days has 83.2% coverage. Show both when discussing the 90% target. Fold 1 overcovers in every selected cell.
+There are 160 well/horizon pairs across 88 unique wells. In Sangrur the 30-day conditional RMSE is 1.349 m versus persistence 1.448 m. Reversing the sign gives 1.593 m, worse than persistence. At 60 days the conditional errors are 1.498 m versus 1.773 m for persistence. The 90-day target of 31 December had not occurred at this audit. There is no prospective accuracy or field water-saving claim.
 
-## Measured groundwater and external cross-check
+## District calibration
 
-The supplied India-WRIS groundwater workbooks contain 31 distinct station-date records across 10 station series, from 10 January 2021 to 1 January 2024. Several wells have just one or two observations. measured_wells.json lists dates, counts, depth ranges and exact-horizon pair counts. There are zero measured records in either outer evaluation period, hence no measured-well RMSE or independent interval coverage. An imported station CSV lets an adviser inspect dated readings. It does not retrain a district model.
+Five candidate methods compete on earlier reconstructed district data. Separate validation, calibration and later outer windows protect the test from model selection and residual fitting within each fold. Both original and chronological LSTM checkpoints are preserved. Calibration uses the finite-sample order statistic for a 90% target. The seasonal alternative takes neighbouring calendar dates (±45 days), with at least 35 calibration examples and a pooled fallback. Across 18 district/horizon/fold cells, entirely covered cells fell from 16 to 12. Equal-cell mean width moved from 0.4970 to 0.4628 m and mean interval score from 0.5052 to 0.4729 m. The development team already knew the earlier pooled results. This is a retrospective recalibration comparison; a fresh prospective block is needed.
 
-The official May 2025 CGWB bulletin describes 27 monitoring sites in Sangrur, 32 in Ludhiana and 8 in Moga. It reports local variation, including very deep patches in Sangrur. Its district map and station counts cannot be treated as time-matched targets for our forecasts. The target districts lack an independently obtained daily series in this release. [Official bulletin, tables and map](https://gwdata.cgwb.gov.in/download/Bulletin/Punjab_Chandigarh-WL-Bulletin-Pre-monsoon2025.pdf)
+The narrower interval improved the historical district score but **worsened transfer to individual wells** in all six observed cells. The app labels these bands as district-only. The pumping screen uses the larger district radius and an additional adverse change based on the 90th percentile of absolute measured changes in the district sample. It uses the weaker empirical coverage for the conservative branch; this stress statistic is an engineering planning assumption. It has no guaranteed probability of protecting a particular pump. Shallow remaining margin at low confidence triggers a stop and field check. A 2 m planning buffer is a declared heuristic, not a statutory or site-certified design margin.
 
-## Data inventory and rights
+## Reproduction
 
-data_inventory.json identifies every bundled data file by path, size and SHA-256. Spreadsheets include parsed timestamps, units and row counts. Adaptive and replay CSVs report dates, observed weather days and missing cells. GIS files without publisher metadata have explicitly unknown reuse terms. The public application uses the supplied original datasets. Confirm original redistribution terms before a broader commercial release. The district-centre forecast refresh uses Open-Meteo. User-supplied price histories can override all six crop valuations, with a separate direct maize quote option. Live mandi ingestion is pending. [Official mandi data catalog](https://www.data.gov.in/catalog/current-daily-price-various-commodities-various-markets-mandi)
-
-## Field protocol
-
-Ask the farmer what decision they must make and by when. Record baseline crops, irrigation hours, pump flow, depth measurement method, seasonal receipts, input expenses, buyer conditions, available cash and minimum reserve before showing the tool. Ask an adviser to verify crop suitability, calendar and parameter ranges for the actual plot. This is particularly important for cotton versus paddy in the illustrative Sangrur case. Take a dealer quote or a dated buyer offer, rerun the comparison and ask which assumption changes the decision. On the agreed date, record the action taken or the reason for deferral. Keep contact details outside the public repository and obtain permission before using quotes, village details or receipts in the pitch.
-
-For forecast verification, register station ID, coordinates, aquifer/screen, depth datum, reading time and method. Freeze all forecasts and interval bounds before collection. Revisit the same well at each intended horizon. Compare forecast changes against measured changes, report missing visits and separate well-level transfer error from district reconstruction skill. For impact, measure pumping time and flow, harvested quantities, actual sales and costs for comparable periods. The blank pilot templates are included. No human responses, commitments or field savings were available.
+Run `python evaluate_intervals.py` and then `python evaluate_external.py` from the extracted source. See FIELD_PROTOCOL.md for exact selection rules, external_source.json for URL and hash, external_pairs.csv for each comparison and external_validation.json for RMSE, bias, MAE, both interval coverages and sensitivity. Run on CPU with the supplied checkpoints. Re-evaluate after a genuinely new issue date with inputs available at that date and record predictions before observing outcomes.

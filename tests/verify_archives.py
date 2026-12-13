@@ -2,6 +2,7 @@
 from hashlib import file_digest,sha256
 import json
 from pathlib import Path
+import os
 import socket
 import subprocess
 import sys
@@ -43,7 +44,7 @@ def main(source,windows):
                 sock.bind(("127.0.0.1",0))
                 port=sock.getsockname()[1]
             with (stage/"server.log").open("wb") as log:
-                proc=subprocess.Popen([str(exe),"-B","-m","streamlit","run","app.py","--server.address","127.0.0.1","--server.port",str(port),"--server.headless","true"],cwd=stage,stdout=log,stderr=log,creationflags=flags)
+                proc=subprocess.Popen([str(exe),"-B","tests/serve_offline.py","run","app.py","--server.address","127.0.0.1","--server.port",str(port),"--server.headless","true"],cwd=stage,stdout=log,stderr=log,creationflags=flags)
                 try:
                     for _ in range(90):
                         if proc.poll() is not None:raise RuntimeError("Packaged server exited early")
@@ -53,6 +54,10 @@ def main(source,windows):
                         except OSError:pass
                         time.sleep(1)
                     else:raise RuntimeError("Packaged server health response timed out")
+                    if os.environ.get("AQUACAST_BROWSER_CHECK")=="1":
+                        env=dict(os.environ,AQUACAST_URL=f"http://127.0.0.1:{port}",AQUACAST_OFFLINE="1")
+                        subprocess.run(["node",str(stage/"tests/browser.cjs")],cwd=stage,env=env,creationflags=flags,timeout=1500,check=True)
+                        print("PASS all four screens from extracted Windows build with Python and browser external requests blocked.",flush=True)
                     print("PASS fresh extraction: bundled Python, regression suite, actual models and localhost HTTP health.",flush=True)
                 finally:
                     proc.terminate()
