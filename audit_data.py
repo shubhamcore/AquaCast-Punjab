@@ -18,7 +18,12 @@ def main():
     for p in sorted((ROOT/"data").rglob("*")):
         if not p.is_file(): continue
         item=dict(file=p.relative_to(ROOT).as_posix(),bytes=p.stat().st_size,sha256=sha256(p.read_bytes()).hexdigest())
-        if p.suffix==".xlsx":
+        if p.name=="external_october_station_readings.csv":
+            frame=pd.read_csv(p)
+            item.update(kind="Measured six-hourly station telemetry, evaluation subset",records=len(frame),first=frame.timestamp.min(),last=frame.timestamp.max(),units="signed groundwater level in metres, datum/sign requires confirmation",source=json.loads((ROOT/"reports/external_source.json").read_text())["url"])
+        elif p.name=="punjab_historical_kapas.csv":
+            frame=pd.read_csv(p);item.update(kind="Dated secondary-market APMC seed cotton prices",records=len(frame),first=frame.date.min(),last=frame.date.max(),units="INR/quintal",source="Dated published cotton market circulars; see reports/MARKET.md for both documents.")
+        elif p.suffix==".xlsx":
             f=ti.parse_wris_excel(p)
             item.update(kind="Supplied WRIS station extract",records=len(f),first=str(f.ts.min()),last=str(f.ts.max()),
                         units=("m below ground" if p.name.startswith("Ground") else "mm" if p.name.startswith("Rain") else "degrees C"),source="India-WRIS; station and download details in workbook")

@@ -38,6 +38,14 @@ class Finals(unittest.TestCase):
         for h,target,elapsed in ((30,"2026-11-01",True),(60,"2026-12-01",True),(90,"2026-12-31",False)):
             r=clock_status("2026-10-02",h,date(2026,12,13))
             self.assertEqual((r["age_days"],r["target"],r["elapsed"]),(72,target,elapsed))
+    def test_archived_attribution_matches_checkpoint_and_data(self):
+        from src.replay_diagnostics import REPORT,fingerprint,read
+        for d,record in json.loads(REPORT.read_text()).items():
+            self.assertEqual(fingerprint(d),record["fingerprints"])
+            with patch("src.replay_diagnostics.compute",side_effect=AssertionError("Unexpected recomputation")):
+                importance,saliency=read(d,None,None)
+            self.assertEqual(len(importance),8);self.assertEqual(len(saliency),180)
+            self.assertTrue(importance.rmse_delta_m.notna().all())
     def test_external_pairs_and_interval_widths(self):
         p=pd.read_csv(ROOT/"reports/external_pairs.csv")
         self.assertEqual((len(p),p[["district","station"]].drop_duplicates().shape[0]),(160,88))

@@ -58,6 +58,17 @@
     "source": "Attribution and redistribution terms require original layer metadata"
   },
   {
+    "file": "data/external_october_station_readings.csv",
+    "bytes": 94435,
+    "sha256": "0f11a8f22d7fa6dd4d6bd7df7c10a9f88f24dcdda1702df00d587658042779e9",
+    "kind": "Measured six-hourly station telemetry, evaluation subset",
+    "records": 1093,
+    "first": "2026-10-02 00:00:00",
+    "last": "2026-12-01 19:00:00",
+    "units": "signed groundwater level in metres, datum/sign requires confirmation",
+    "source": "https://nwdp.nwic.gov.in/dataset/ff1f7483-583f-44f4-aa70-7c02b7c6a4fc/resource/bb91daa1-98e5-4870-ba07-f93806c8dbea/download/gwl_tel_6_hourly_punjab_gw_pb_2026_2030.csv"
+  },
+  {
     "file": "data/extremes_values.pdf",
     "bytes": 332135,
     "sha256": "bc35311907726ad9a560cbb6a3a9e35519398cda22bc03e9ea60d7e0f46c175c",
@@ -173,6 +184,17 @@
     "kind": "Supplied spatial layer",
     "records": 1,
     "source": "Attribution and redistribution terms require original layer metadata"
+  },
+  {
+    "file": "data/punjab_historical_kapas.csv",
+    "bytes": 179,
+    "sha256": "a3ce972efa3583eebc8330a9d6af21db89b1918cbce22ab3d6a3b4e97774b7f0",
+    "kind": "Dated secondary-market APMC seed cotton prices",
+    "records": 3,
+    "first": "2025-12-16",
+    "last": "2025-12-19",
+    "units": "INR/quintal",
+    "source": "Dated published cotton market circulars; see reports/MARKET.md for both documents."
   },
   {
     "file": "data/Rainfall Station.geojson",

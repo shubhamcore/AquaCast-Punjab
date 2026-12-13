@@ -1,8 +1,12 @@
 Startup: 
-Anonymous AquaCast 3.0 session https://aquacast-rise-full.streamlit.app/
-Public exported ID 230ce6fc1bec expected 230ce6fc1bec has year-one comparison 1
-Applied case and downloaded case finance CSV 230ce6fc1bec
-Downloaded real PDF aquacast-230ce6fc1bec.pdf
+Anonymous AquaCast 3.1 session https://aquacast-rise-full.streamlit.app/
+Public exported ID 0101322d8755 expected 0101322d8755 has year-one comparison 1
+Applied case and downloaded case finance CSV 0101322d8755
+Monthly export: 180 rows, three scenarios, applied ID matched.
+Standalone field case downloaded with applied ID and missing-feedback label.
+Downloaded scenario JSON with matching cash and ID.
+PDF transfer aquacast-0101322d8755.pdf null
+Downloaded real PDF aquacast-0101322d8755.pdf
 Farmer [
   'Overview',
   'Water Intelligence',
@@ -16,7 +20,7 @@ Farmer [
 Panel Climate Finance 🏦 Climate financeILLUSTRATIVE — NOT AN OFFER OF CREDIT 0
 Panel AI Advisor 🤖 AI Climate Advisor
 
-Applied plan 230ce6fc1bec · firs 0
+Applied plan 0101322d8755 · firs 0
 PASS Farmer [
   'Overview',
   'Water Intelligence',

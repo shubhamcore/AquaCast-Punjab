@@ -1,0 +1,12 @@
+{
+  "commit": "52564c0bac140b4c3407a3ddf6cbdf1802b283d4",
+  "branch": "rise-community-cloud",
+  "checked_files": 103,
+  "mismatches": [],
+  "text_line_endings_normalized": [
+    "py",
+    "toml",
+    "txt",
+    "json"
+  ]
+}

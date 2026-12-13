@@ -1,0 +1,116 @@
+2026-12-13 14:52:42.252 WARNING streamlit.runtime.caching.cache_data_api: No runtime found, using MemoryCacheStorageManager
+2026-12-13 14:52:42.263 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+Applied and exported 0101322d8755
+2026-12-13 14:53:12.909 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-12-13 14:53:13.057 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-12-13 14:53:13.143 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-12-13 14:53:13.209 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+2026-12-13 14:53:13.284 Please replace `st.components.v1.html` with `st.iframe`.
+
+`st.components.v1.html` will be removed after 2026-06-01.
+
+[Module 3] Out-of-sample evaluation (2024-02-29 -> 2026-07-03)
+--------------------------------------------------------------------------
+  horizon      RMSE (m)   MAE (m)  bias (m)   trend acc
+  t+30            0.125     0.096     0.066       80.1%
+  t+60            0.122     0.095     0.038       97.9%
+  t+90            0.103     0.085     0.031       97.2%
+  overall         0.117     0.092     0.045       91.7%
+--------------------------------------------------------------------------
+  R²                       : 0.9349
+  persistence baseline RMSE: 0.359 m
+  seasonal-naive RMSE      : 0.551 m
+  linear-trend RMSE        : 0.726 m
+  skill vs persistence     : +67.4%
+--------------------------------------------------------------------------
+
+
+[Module 3] Out-of-sample evaluation (2024-02-29 -> 2026-07-03)
+--------------------------------------------------------------------------
+  horizon      RMSE (m)   MAE (m)  bias (m)   trend acc
+  t+30            0.125     0.096     0.066       80.1%
+  t+60            0.122     0.095     0.038       97.9%
+  t+90            0.103     0.085     0.031       97.2%
+  overall         0.117     0.092     0.045       91.7%
+--------------------------------------------------------------------------
+  R²                       : 0.9349
+  persistence baseline RMSE: 0.359 m
+  seasonal-naive RMSE      : 0.551 m
+  linear-trend RMSE        : 0.726 m
+  skill vs persistence     : +67.4%
+--------------------------------------------------------------------------
+
+
+[Module 3] Out-of-sample evaluation (2024-02-29 -> 2026-07-03)
+--------------------------------------------------------------------------
+  horizon      RMSE (m)   MAE (m)  bias (m)   trend acc
+  t+30            0.125     0.096     0.066       80.1%
+  t+60            0.122     0.095     0.038       97.9%
+  t+90            0.103     0.085     0.031       97.2%
+  overall         0.117     0.092     0.045       91.7%
+--------------------------------------------------------------------------
+  R²                       : 0.9349
+  persistence baseline RMSE: 0.359 m
+  seasonal-naive RMSE      : 0.551 m
+  linear-trend RMSE        : 0.726 m
+  skill vs persistence     : +67.4%
+--------------------------------------------------------------------------
+
+
+[Module 3] Out-of-sample evaluation (2024-02-29 -> 2026-07-03)
+--------------------------------------------------------------------------
+  horizon      RMSE (m)   MAE (m)  bias (m)   trend acc
+  t+30            0.125     0.096     0.066       80.1%
+  t+60            0.122     0.095     0.038       97.9%
+  t+90            0.103     0.085     0.031       97.2%
+  overall         0.117     0.092     0.045       91.7%
+--------------------------------------------------------------------------
+  R²                       : 0.9349
+  persistence baseline RMSE: 0.359 m
+  seasonal-naive RMSE      : 0.551 m
+  linear-trend RMSE        : 0.726 m
+  skill vs persistence     : +67.4%
+--------------------------------------------------------------------------
+
+
+[Module 3] Out-of-sample evaluation (2024-02-29 -> 2026-07-03)
+--------------------------------------------------------------------------
+  horizon      RMSE (m)   MAE (m)  bias (m)   trend acc
+  t+30            0.125     0.096     0.066       80.1%
+  t+60            0.122     0.095     0.038       97.9%
+  t+90            0.103     0.085     0.031       97.2%
+  overall         0.117     0.092     0.045       91.7%
+--------------------------------------------------------------------------
+  R²                       : 0.9349
+  persistence baseline RMSE: 0.359 m
+  seasonal-naive RMSE      : 0.551 m
+  linear-trend RMSE        : 0.726 m
+  skill vs persistence     : +67.4%
+--------------------------------------------------------------------------
+
+
+[Module 3] Out-of-sample evaluation (2024-02-29 -> 2026-07-03)
+--------------------------------------------------------------------------
+  horizon      RMSE (m)   MAE (m)  bias (m)   trend acc
+  t+30            0.125     0.096     0.066       80.1%
+  t+60            0.122     0.095     0.038       97.9%
+  t+90            0.103     0.085     0.031       97.2%
+  overall         0.117     0.092     0.045       91.7%
+--------------------------------------------------------------------------
+  R²                       : 0.9349
+  persistence baseline RMSE: 0.359 m
+  seasonal-naive RMSE      : 0.551 m
+  linear-trend RMSE        : 0.726 m
+  skill vs persistence     : +67.4%
+--------------------------------------------------------------------------
+
+Forecast Lab: all five providers rendered.
+Phone in three languages, scope mismatch, restore, and Climate Operations passed.

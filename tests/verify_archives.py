@@ -56,7 +56,9 @@ def main(source,windows):
                     else:raise RuntimeError("Packaged server health response timed out")
                     if os.environ.get("AQUACAST_BROWSER_CHECK")=="1":
                         env=dict(os.environ,AQUACAST_URL=f"http://127.0.0.1:{port}",AQUACAST_OFFLINE="1")
-                        subprocess.run(["node",str(stage/"tests/browser.cjs")],cwd=stage,env=env,creationflags=flags,timeout=1500,check=True)
+                        with subprocess.Popen(["node",str(stage/"tests/browser.cjs")],cwd=stage,env=env,creationflags=flags,stdout=subprocess.PIPE,stderr=subprocess.STDOUT) as driver:
+                            for line in driver.stdout:print(line.decode("utf8","replace").rstrip(),flush=True)
+                            if driver.wait()!=0:raise RuntimeError("Offline Chrome acceptance failed; see browser output above.")
                         print("PASS all four screens from extracted Windows build with Python and browser external requests blocked.",flush=True)
                     print("PASS fresh extraction: bundled Python, regression suite, actual models and localhost HTTP health.",flush=True)
                 finally:

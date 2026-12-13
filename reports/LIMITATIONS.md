@@ -1,0 +1,9 @@
+# Remaining limitations
+
+**External evidence.** No consented farmer interview, actual farm-specific rotation assessment, buyer commitment, verified installer invoice, prospective pump measurement or field outcome is bundled. The organiser's judging decision is external. Local prices and adviser claims entered into AquaCast represent the user's records.
+
+**Forecasting.** The ground model starts from the 2 October 2026 district reconstruction. The independent government archive is newer. Replacing an initial district state with a single well reading would require a validated mapping of station datums and spatial scale. At 13 December, 30/60-day targets are historical and 90-day observations for the October issue are unavailable. The local field-stress statistic is empirical at one origin, not a safe extraction permit. The archive sign convention still needs confirmation. See FIELD_AND_SCIENCE.md.
+
+**Farm and markets.** Stage outputs are illustrative. Accrual income, realised cash and incremental NPV differ. No automated authenticated mandi feed, procurement or guaranteed offtake. The finite crop grid and the 0.5–10 ha screen scope do not cover every field, soil, management method or crop. Inputs repeat on the annual schedule. Seasonal downside parameters are scenarios, not probabilities. The system estimates pumped volume, not aquifer recharge gained across a whole basin.
+
+**Operations.** Free hosting can sleep. Optional maps, refresh and handoff need internet. The Windows runtime supports x64. Tests on the build machine do not establish venue reliability, accessibility certification, multi-tenant security certification, operating-system coverage or sustained production capacity. Demo without private participant identifiers. Keep local dated output for a past decision because newer data, quote expiry and software revisions can change a recalculated plan.

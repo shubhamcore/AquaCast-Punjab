@@ -138,6 +138,12 @@ def _telemetry_meta():
     return rf.meta, tb.meta
 
 
+@st.cache_data(show_spinner="Preparing archived model diagnostics…",ttl=3600)
+def replay_attribution(district):
+    from src.replay_diagnostics import read
+    return read(district,_model(),_data(district))
+
+
 def rate_for(district: str) -> float:
     return get_prior(district).long_term_decline_m_per_yr / 365.25
 
@@ -815,11 +821,11 @@ with T4:
     st.markdown('<hr class="sep">', unsafe_allow_html=True)
     x1, x2 = st.columns(2)
     with x1:
-        imp = permutation_importance(res, legacy_df, n_repeats=3)
+        st.caption("Archived feature attribution uses the shipped replay checkpoint and district data. Fingerprints are checked before reusing computed results.")
+        imp,sal = replay_attribution(district)
         st.plotly_chart(viz.importance_chart(imp), width='stretch')
     with x2:
         try:
-            sal = input_saliency(res, legacy_df)
             st.plotly_chart(viz.saliency_chart(sal, f"t+{horizon}"), width='stretch')
         except Exception as exc:
             st.info(f"Saliency unavailable: {exc}")

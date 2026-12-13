@@ -11,8 +11,8 @@ const assert=require('node:assert/strict');
   let app;
   for(let i=0;i<100&&!app;i++){
    for(const frame of page.frames())if(await frame.getByTestId('stSidebar').getByText('Finals release · Monthly stress tests and field case reports').count() && await frame.getByTestId('stFileUploader').filter({hasText:'Optional local market history'}).count())app=frame;
-   if(!app && i>0 && i%8===0)await page.reload({waitUntil:'domcontentloaded'});
-   if(!app){for(const frame of page.frames()){const wake=frame.getByText(/Yes, get this app back up/i).first();if(await wake.isVisible().catch(()=>false)){await wake.click({timeout:6000}).catch(()=>{});console.log("Requested free-tier wake");break}}if(i%6===0)console.log('Startup:',(await page.locator('body').innerText()).slice(0,240));await page.waitForTimeout(4000)}
+   if(!app && !process.env.AQUACAST_OFFLINE && i>0 && i%15===0 && !await page.getByTestId("stSidebar").count())await page.reload({waitUntil:'domcontentloaded'});
+   if(!app){for(const frame of page.frames()){const wake=frame.getByText(/Yes, get this app back up/i).first();if(await wake.isVisible().catch(()=>false)){await wake.click({timeout:6000}).catch(()=>{});console.log("Requested free-tier wake");break}}if(i%6===0)console.log('Startup:',(await page.locator('body').innerText()).slice(-420));await page.waitForTimeout(4000)}
   }
   assert.ok(app,'Anonymous session could not see the application.');
   const sidebar=app.getByTestId('stSidebar');
@@ -49,9 +49,10 @@ const assert=require('node:assert/strict');
    if(name!=="Farmer")await sidebar.getByText(name,{exact:true}).first().click({timeout:90000});
    await app.getByText(last,{exact:false}).first().waitFor({state:'attached',timeout:180000});
    if(name==='Farmer')await app.getByText('Language layer',{exact:true}).first().waitFor({state:'attached',timeout:180000});
-   if(name==='Forecast Lab')await app.getByText('Full daily timeseries (CSV)',{exact:false}).first().waitFor({state:'attached',timeout:180000});
+   if(name==='Climate Operations')await app.getByText('What would make this verifiable',{exact:true}).first().waitFor({state:'attached',timeout:300000});
+   if(name==='Forecast Lab')await app.getByText('AquaCast-Punjab · physics-informed hybrid',{exact:false}).first().waitFor({state:'attached',timeout:420000});
    await app.waitForFunction(()=>!document.querySelector('[data-testid="stStatusWidgetRunningIcon"]'),null,{timeout:180000});
-   const tabs=app.getByRole('tab');const labels=await tabs.allTextContents();let chartCount=0;console.log(name,labels);
+   const tabs=app.getByRole('tablist').first().getByRole('tab');const labels=await tabs.allTextContents();let chartCount=0;console.log(name,labels);
    for(let i=0;i<labels.length;i++){
     const t=tabs.nth(i);if(!await t.isVisible())continue;await t.click();
     const id=await t.getAttribute('aria-controls');
@@ -65,17 +66,26 @@ const assert=require('node:assert/strict');
       await page.waitForTimeout(300);
     }
     const boxes=panel.locator('[data-testid="stPlotlyChart"], [data-testid="stPlotlyChartPendingState"]');
+    const expected=({'Farmer':[3,2,1,2,1,0,1,0],'Climate Operations':[1,2,1,2,0,1,0],'Forecast Lab':[1,4,3,5,0]}[name]||[])[i]||0;
+    if(expected)await boxes.nth(expected-1).waitFor({state:'attached',timeout:120000});
     if(!await boxes.count())console.log('Panel',labels[i],(await panel.innerText()).slice(0,55),await panel.locator('[data-testid*="lotly"]').count());
     for(let j=0;j<await boxes.count();j++){
-     const box=boxes.nth(j);await box.scrollIntoViewIfNeeded();const el=box.locator('.js-plotly-plot');
+     const box=boxes.nth(j);if(!await box.isVisible())continue;await box.scrollIntoViewIfNeeded();const el=box.locator('.js-plotly-plot');
      await el.waitFor({state:'visible',timeout:45000});assert.ok(await el.evaluate(n=>n.data?.length>0 && !!n._fullLayout),'Missing chart traces');
      chartCount++;
+    }
+    if(name==='Forecast Lab' && i===4){
+     const sub=panel.getByRole('tablist').first().getByRole('tab');await sub.first().waitFor({timeout:180000});
+     for(let k=0;k<await sub.count();k++){
+      await sub.nth(k).click();const child=app.locator('[id="'+await sub.nth(k).getAttribute('aria-controls')+'"]');await child.waitFor({state:'visible'});
+      const graphs=child.getByTestId('stPlotlyChart');for(let g=0;g<await graphs.count();g++){const chart=graphs.nth(g);if(!await chart.isVisible())continue;await chart.scrollIntoViewIfNeeded();const trace=chart.locator('.js-plotly-plot');await trace.waitFor({state:'visible'});assert.ok(await trace.evaluate(n=>n.data?.length>0 && !!n._fullLayout));}console.log('Checked lender subtab',await sub.nth(k).innerText());
+     }
     }
    }
    if(name==='Farmer Phone'){await app.getByText('Home',{exact:true}).last().click();await app.getByText('WhatsApp',{exact:true}).first().click();}
    else assert.ok(chartCount>0,'No graphs on '+name);
    if(name==='Forecast Lab'){
-    await app.getByRole('tab',{name:/Digital Twin/}).click();
+    await app.getByRole('tab',{name:/Digital Twin/}).first().click();
     for(const [label,suffix] of [['Full daily timeseries (CSV)','daily_timeseries.csv'],['Well-network risk table (CSV)','well_risk.csv']]){
      const pending=page.waitForEvent('download',{timeout:45000});
      await app.getByText(label,{exact:false}).first().click();const file=await pending;

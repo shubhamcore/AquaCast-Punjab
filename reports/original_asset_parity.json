@@ -1,0 +1,194 @@
+[
+  {
+    "path": "data/adaptive/ludhiana.csv",
+    "sha256": "416171fbfc992feb8932b0381246177df97edc5a4d5a6aa0d795a1c3be9fbb83"
+  },
+  {
+    "path": "data/adaptive/moga.csv",
+    "sha256": "5c67c9f0a034d03ef3a98e764bbe5fbba1a4a3b999fec064a7a592241cbe4dc8"
+  },
+  {
+    "path": "data/adaptive/sangrur.csv",
+    "sha256": "e5c4d1b15fbf97b57166cfcd251e7ee52d586f2381b59cbd5420d80d171e7203"
+  },
+  {
+    "path": "data/District Boundary.geojson",
+    "sha256": "b4098c2a6a404205950bd203e458f3bab0de92d32fbe784f01905080fed48e93"
+  },
+  {
+    "path": "data/District Headquarter.geojson",
+    "sha256": "b140a7a0c4dedcb97e5a3348ff35e257d3633774db9f7728101bfb465066f047"
+  },
+  {
+    "path": "data/extremes_values.pdf",
+    "sha256": "bc35311907726ad9a560cbb6a3a9e35519398cda22bc03e9ea60d7e0f46c175c"
+  },
+  {
+    "path": "data/Groundwater Level Station.geojson",
+    "sha256": "e88e2c267edf5310550fab313ce433d7ef9093288bdbcd7d7fef08bf46fbec55"
+  },
+  {
+    "path": "data/Groundwater Station.geojson",
+    "sha256": "22d9cb37cdfdd4a21fb0e8c70e15859db2f6d81f8f7a9ac3a43474ed29dcd59c"
+  },
+  {
+    "path": "data/International Boundary.geojson",
+    "sha256": "549a0599598d9c791edc03cf82d8c31e375c4b92755c31fb3e59e1398a80baae"
+  },
+  {
+    "path": "data/Litholog.geojson",
+    "sha256": "7eb52e9703062b780886bc52ca06c2da1dd5a0cd0e07d441680e5830f153d196"
+  },
+  {
+    "path": "data/processed/climate_model.json",
+    "sha256": "5a4dcb4025ae9199afc0de85cfda2d6fa5905512f0388877e19ed5f0ec5f1deb"
+  },
+  {
+    "path": "data/processed/processed_ludhiana_meta.json",
+    "sha256": "4aca722dd8092bf6a1ff5e39dbcc2d7fb5f118ec38d3f5700c4b1e4e6e05366c"
+  },
+  {
+    "path": "data/processed/processed_ludhiana_timeseries.csv",
+    "sha256": "a418d30e9f69a36af6a823aa868e6c055b5e094412cd6270162728ed203d7407"
+  },
+  {
+    "path": "data/processed/processed_moga_meta.json",
+    "sha256": "5be0fad7c3f95971cbffaf5a542f6cc1dc2dcb7a3c2c7936c904c95b0fe4dfca"
+  },
+  {
+    "path": "data/processed/processed_moga_timeseries.csv",
+    "sha256": "102f7070ca894bf87d32b7687cdec40564a4de05725340dce7aa998b0c328cca"
+  },
+  {
+    "path": "data/processed/processed_sangrur_meta.json",
+    "sha256": "c5fe4370a140f1e9bdfd80ef81873db10fe489f6e4dffd9c223ff6b167be039b"
+  },
+  {
+    "path": "data/processed/processed_sangrur_timeseries.csv",
+    "sha256": "e5eb435fe609d9053b1ab0d3f12652e90d925eccddab325733e31e0a057191e3"
+  },
+  {
+    "path": "data/Punjab State Boundary.geojson",
+    "sha256": "6b3ea80baee15023b79e95286f73bc67f19f8bc474690f7872a7432fd428729f"
+  },
+  {
+    "path": "data/Rainfall Station.geojson",
+    "sha256": "dc9ae75aa8145a37777a38b3e34efd6846b59cb8b05a912412d0a09c3015e27f"
+  },
+  {
+    "path": "data/rasters/aquifer_thickness_m.tif",
+    "sha256": "b30a18ca56178d19a4896ee0177e65c157a9518a1fa11d9a0c9be98b2c2fd1fb"
+  },
+  {
+    "path": "data/rasters/depth_first_aquifer_m.tif",
+    "sha256": "00e679ceb5605d891ff5e0bef1e784c6a0f721f33ec1d2c8b28ff84761e4f1ca"
+  },
+  {
+    "path": "data/rasters/rabi_wheat_mask.tif",
+    "sha256": "227b0ab21f92afdc548f1679adb99252884a65f93b87f51d4de321a2e61d22e6"
+  },
+  {
+    "path": "data/rasters/soil_depth.tif",
+    "sha256": "b94e4185bd745e2426706a9edf93d9217c77617b8d14f4adda930410482f5d1c"
+  },
+  {
+    "path": "data/rasters/soil_erosion.tif",
+    "sha256": "ea1575aeb7324fcb550f13d698b685cea08bfaa4d893cf44263d9e9b7b275716"
+  },
+  {
+    "path": "data/rasters/soil_productivity.tif",
+    "sha256": "98b900f58156c637511adc248c857c3ce13192729c269b347ba728525f4ef876"
+  },
+  {
+    "path": "data/rasters/soil_slope.tif",
+    "sha256": "d57ad8da56d401bcfef7579109218defe66a636238989990c06f530d9516fd30"
+  },
+  {
+    "path": "data/rasters/soil_texture.tif",
+    "sha256": "14fbe3ec1808884529b8e595f48ad4b17612637653f1f0566b4017a1494f75f1"
+  },
+  {
+    "path": "data/raw_telemetry/Ground Water Level_Akbar pur m.xlsx",
+    "sha256": "0685f2a561ab747a23f21fda1bc101a45cb4eb2c57522e460b4639d46700c33e"
+  },
+  {
+    "path": "data/raw_telemetry/Ground Water Level_Badrukhan (m).xlsx",
+    "sha256": "95208ce0712e3c1f1eb967e934cdd1c4e719694f0f6b6f2f09def5ccfa922d78"
+  },
+  {
+    "path": "data/raw_telemetry/Ground Water Level_Bagarian-pz.xlsx",
+    "sha256": "d3d2e083287473bcf2071752c46b8166cf14b20c16f3c52847016827cb27d074"
+  },
+  {
+    "path": "data/raw_telemetry/Ground Water Level_Bakshiwala-pz.xlsx",
+    "sha256": "45128b0c24ff7707db9d45de5be958846d7da72b4a9df553539e5da20d1e9350"
+  },
+  {
+    "path": "data/raw_telemetry/Ground Water Level_Banbhaura-pz.xlsx",
+    "sha256": "e6294721355c3e6d5e4dc8a54b16f777f83363f0f9ea0adc4363a608430a98c9"
+  },
+  {
+    "path": "data/raw_telemetry/Ground Water Level_Baurhai khurd d.xlsx",
+    "sha256": "d203a529b408e305771e66108125f2c4bc63a20ee7fee53845b28cb455d0b304"
+  },
+  {
+    "path": "data/raw_telemetry/Ground Water Level_Baurhai khurd m.xlsx",
+    "sha256": "368e87bec941ccadc2b00e0f0d8438f66cc552ac37e63e574a787d01b8f48e68"
+  },
+  {
+    "path": "data/raw_telemetry/Ground Water Level_Baurhai khurd s.xlsx",
+    "sha256": "9fcbfcc2fb375649a53d8d2e7ff12076a580dea1831c1190df87a078c887a55e"
+  },
+  {
+    "path": "data/raw_telemetry/Ground Water Level_Khanouri kalan-pz.xlsx",
+    "sha256": "3a9fd0e8dd6275121d21744677284c45c90f2503d3a39c4d8fefbc986980de0c"
+  },
+  {
+    "path": "data/raw_telemetry/Ground Water Level_Manjhi gp.xlsx",
+    "sha256": "62ef467f28a40b246c6473cbfa771ee0d10dec32a72c967125286650298d3db7"
+  },
+  {
+    "path": "data/raw_telemetry/Rainfall_Babanpur_1.xlsx",
+    "sha256": "b393589b563e1888b7dc31b608c1380911c1c73737938de0decf356ce0ec5408"
+  },
+  {
+    "path": "data/raw_telemetry/Rainfall_Bald kothi.xlsx",
+    "sha256": "07d16db1315ec6204c9dd6084cfeb1c12d773358c908b1d6e30b4a22aea4ee4f"
+  },
+  {
+    "path": "data/raw_telemetry/Rainfall_Benra-m.xlsx",
+    "sha256": "e63da2290638771f0115945a7797417cfea1b43a2d879ba3fce9ba70d5825ee0"
+  },
+  {
+    "path": "data/raw_telemetry/Temperature_Bugra head.xlsx",
+    "sha256": "d188aa816ae6e344ee7cf0d8cbba60a547c24b26ea1ae585f6fdb3ef66c25ca4"
+  },
+  {
+    "path": "data/raw_telemetry/temprature_tel_hr_punjab_sw_pb_2021_2025.csv",
+    "sha256": "60649358fdc81819bf59c992251430fd1e32f2a0a0594beb327db7632029f2af"
+  },
+  {
+    "path": "data/State Boundary.geojson",
+    "sha256": "0bb874e40a9b23d465a52afe127861a6fddcb996c0639dcade839870691cee1f"
+  },
+  {
+    "path": "data/WIMS Station.geojson",
+    "sha256": "8e51895954b5f6d49832edc4c2fb900a449d3c3bcfa923219f3c86dad17ad45e"
+  },
+  {
+    "path": "models/lstm_aquifer.json",
+    "sha256": "f430d8e76de8adf1519a41cccb02102d1163176099bc582459daf90f6fcdad7a"
+  },
+  {
+    "path": "models/lstm_aquifer.pth",
+    "sha256": "247921bcfbd9d04eea9faf726b3de086b0ee72241c66bb7eb4d49b4e7076448e"
+  },
+  {
+    "path": "models/lstm_chronological.json",
+    "sha256": "0635d6fe12393a8cbe7cd395f13884d8ed49779000d0579741af7feec745cdf4"
+  },
+  {
+    "path": "models/lstm_chronological.pth",
+    "sha256": "f40e14d095f14e14917982529a0c81d38eacfa854499f9f5613378582390a421"
+  }
+]

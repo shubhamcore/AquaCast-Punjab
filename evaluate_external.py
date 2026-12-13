@@ -31,7 +31,7 @@ def extract(raw):
         keep=chunk.timestamp.dt.strftime("%Y-%m-%d").isin(wanted)
         parts.append(chunk.loc[keep,["district","Station","timestamp",LEVEL]].rename(columns={"Station":"station",LEVEL:"level_m"}))
     samples=pd.concat(parts,ignore_index=True)
-    samples.to_csv(SNAPSHOT,index=False)
+    samples.to_csv(SNAPSHOT,index=False,lineterminator="\n")
     with open(raw,"rb") as fh: digest=file_digest(fh,"sha256").hexdigest()
     (REPORT/"external_source.json").write_text(json.dumps(dict(url=URL,resource="bb91daa1-98e5-4870-ba07-f93806c8dbea",
         producer="Punjab Ground Water Department via National Water Data Portal",retrieved=str(AS_OF),source_rows=total,
@@ -76,7 +76,7 @@ def main():
                 invalid_or_zero_rows=int((~valid).sum()),conflicting_timestamp_rows=int(conflicting.sum()),
                 station_horizon_pairs=len(pairs),unique_wells=len({(p["district"],p["station"]) for p in pairs}),cells=rows)
     (REPORT/"external_validation.json").write_text(json.dumps(result,indent=2,allow_nan=False))
-    pd.DataFrame(pairs).to_csv(REPORT/"external_pairs.csv",index=False)
+    pd.DataFrame(pairs).to_csv(REPORT/"external_pairs.csv",index=False,lineterminator="\n")
     print(pd.DataFrame(rows).to_string(index=False),flush=True)
 
 if __name__=="__main__":main()

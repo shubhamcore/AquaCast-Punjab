@@ -22,6 +22,15 @@ def main():
                              emissions_t_co2e=before.co2e_t),
                  after=dict(pumping_m3=result.gw_draft_m3, annual_income_inr=result.income_inr,
                             emissions_t_co2e=result.co2e_t), finance=finance)
+    import pandas as pd
+    from src.finals_decisions import benchmark,break_even
+    rows=[];thresholds=[]
+    for title,(farm,out,money,_) in {"Retain current rotation":benchmark(current,terms),**options}.items():
+        key=scenario_id(current,farm,terms)
+        rows.append(dict(priority=title,id=key,rotation=json.dumps(farm.areas_ha(),sort_keys=True),pumping_m3=out.gw_draft_m3,annual_cash=money["annual_cash"],first_year_cash=money["first_year_cash"],npv=money["npv"],year_one_support=money["break_even_year_one_grant"],npv_support=money["break_even_npv_grant"],severe_first_year=money["monthly_cases"]["Severe"]["first_year_cash"],severe_required_opening=money["monthly_cases"]["Severe"]["required_opening_cash"]))
+        thresholds.extend(dict(priority=title,id=key,**r) for r in break_even(current,farm,money,terms))
+    pd.DataFrame(rows).to_csv("reports/priority_comparison.csv",index=False)
+    pd.DataFrame(thresholds).to_csv("reports/price_yield_parity.csv",index=False)
     Path("reports/deck_facts.json").write_text(json.dumps(facts, indent=2), encoding="utf-8")
 
 

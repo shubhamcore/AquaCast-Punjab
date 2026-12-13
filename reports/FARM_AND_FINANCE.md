@@ -12,6 +12,19 @@ Normal has no shock. Moderate uses the illustrative 5% lower yield, 5% lower pri
 
 The planner shows full month-by-month flows, closing balance where known, minimum balance and reserve gaps. Full financial approval cannot be inferred with missing opening cash. Existing debt is spread across the year unless a dated recurring schedule is provided. Input costs default to two farm-cycle payments unless the user supplies full crop-specific expenses. Sales timing, EMI, household withdrawals, down payment, subsidy delay and cash outside the model term are handled explicitly. Recurring after-debt cash, year-one net and discounted incremental equity NPV answer different questions. Cash received after the model term is excluded.
 
+## Priority changes the answer on this farm
+
+| Choice | Annual pumping, m³ | Year-one normal cash, INR | Five-year opening cash needed under repeated severe stress, INR |
+|---|---:|---:|---:|
+| Retain current rotation | 18,000 | 130,966 | 541,523 |
+| Maximum income | 14,290 | 143,536 | 410,193 |
+| Maximum water saving | 11,180 | 127,908 | 333,501 |
+| Financially safest (lowest severe working-capital requirement) | 11,180 | 127,908 | 333,501 |
+| Balanced sustainability | 12,770 | 131,102 | 353,214 |
+| Phased transition | 15,346 | 130,417 | 434,413 |
+
+Two objectives can select the same rotation. Among the displayed options, taking the maximum-water-saving plan costs about INR 3,058 in normal year-one cash relative to keeping the current rotation. Use priority_comparison.csv for plan IDs, exact allocations, NPV and incentive needs. price_yield_parity.csv contains the corresponding crop-level thresholds.
+
 ## The previous cotton trade-off remains relevant
 
 Under 3.0's illustrative cotton assumptions, the balanced option saved 6,976 m³ annually, lost INR 6,450 in year one, had incremental five-year NPV −INR 4,804 and a 12.73-year simple payback. An unconditional nonrepayable grant at inception would need approximately INR 6,450 for year-one parity and INR 4,805 (rounded up) for NPV parity. A delayed subsidy has a different effect. The new default excludes cotton expansion without a suitable plot review and a current buyer quote. It represents a different rotation. Do not compare their NPVs as a measured product gain.
