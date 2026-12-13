@@ -2,7 +2,7 @@
 # Python 3.11+ (developed on 3.13).  CPU-only torch is enough — the model has 52k params.
 
 # ---- core numerics -------------------------------------------------------------------
-numpy>=1.24,<3
+numpy>=1.26,<3
 pandas>=2.1,<4
 scipy>=1.10
 

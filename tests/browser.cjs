@@ -10,7 +10,7 @@ const assert=require('node:assert/strict');
   await page.goto(origin,{waitUntil:'domcontentloaded',timeout:90000});
   let app;
   for(let i=0;i<100&&!app;i++){
-   for(const frame of page.frames())if(await frame.getByTestId('stSidebar').getByText('AquaCast 3.1 · Punjab farm decision support').count() && await frame.getByTestId('stFileUploader').filter({hasText:'Optional local market history'}).count())app=frame;
+   for(const frame of page.frames())if(await frame.getByTestId('stSidebar').getByText('Finals release · Monthly stress tests and field case reports').count() && await frame.getByTestId('stFileUploader').filter({hasText:'Optional local market history'}).count())app=frame;
    if(!app && i>0 && i%8===0)await page.reload({waitUntil:'domcontentloaded'});
    if(!app){for(const frame of page.frames()){const wake=frame.getByText(/Yes, get this app back up/i).first();if(await wake.isVisible().catch(()=>false)){await wake.click({timeout:6000}).catch(()=>{});console.log("Requested free-tier wake");break}}if(i%6===0)console.log('Startup:',(await page.locator('body').innerText()).slice(0,240));await page.waitForTimeout(4000)}
   }
@@ -106,5 +106,20 @@ const assert=require('node:assert/strict');
   await app.getByText(/QA illustrative market; user-supplied modal quotes/).first().waitFor({state:'attached',timeout:60000});
   assert.deepEqual(await app.getByTestId('stException').allTextContents(),[]);
   console.log('Uploaded and parsed an illustrative dated cotton quote in a fresh anonymous session.');
+  if(process.env.AQUACAST_OFFLINE==='1'){
+    const fixture={...exported,baseline:{...exported.baseline,field_record:{case_id:'QA synthetic',cycle_start:'2026-06-01',intended:'Compare two options',feedback:'QA test only'}}};
+    const upload=app.getByTestId('stFileUploader').filter({hasText:'Reopen a saved AquaCast scenario'}).locator('input[type=file]');
+    await upload.setInputFiles({name:'qa-field.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture))});
+    await app.getByRole('button',{name:'Recalculate saved inputs'}).click();
+    await app.getByText('Opening cash unknown.',{exact:false}).first().waitFor({timeout:180000});
+    await app.getByRole('button',{name:'Apply Recommended Plan'}).click();
+    await app.getByText(/Active plan .*Balanced Sustainability/).first().waitFor({timeout:180000});
+    const ev=page.waitForEvent('download');await app.getByText('Scenario JSON',{exact:true}).click();
+    const observed=JSON.parse(await fs.readFile(await (await ev).path(),'utf8'));assert.equal(observed.baseline.field_record.case_id,'QA synthetic');assert.notEqual(observed.id,exported.id);
+    console.log('Reopened synthetic field profile through the UI, recalculated and exported its distinct ID.');
+    const started=Date.now();
+    await Promise.all([1,2].map(async()=>{const ctx=await browser.newContext();try{await ctx.route('**/*',r=>new URL(r.request().url()).hostname==='127.0.0.1'?r.continue():r.abort());const isolated=await ctx.newPage();await isolated.goto(origin);await isolated.getByRole('button',{name:'Load demo for this farm'}).waitFor({timeout:150000});assert.equal(await isolated.getByText(/Active plan [a-z0-9]{12}/).count(),0);}finally{await ctx.close()}}));
+    console.log('Two simultaneous independent local browser sessions opened in',((Date.now()-started)/1000).toFixed(1),'s; neither inherited the applied case.');
+  }
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
