@@ -53,7 +53,7 @@ def _scn_tuple(s: FarmScenario) -> dict:
     return dict(name=s.name, district=s.district, hectares=s.hectares,
                 allocation=dict(s.allocation), irrigation=s.irrigation,
                 residue=s.residue, canal=s.canal, rainfall=s.rainfall,
-                transplant_shift_days=s.transplant_shift_days, soil=s.soil, maize_price_inr_t=s.maize_price_inr_t, weather_delta_mm=s.weather_delta_mm,weather_season=s.weather_season,market_prices=s.market_prices)
+                transplant_shift_days=s.transplant_shift_days, soil=s.soil, maize_price_inr_t=s.maize_price_inr_t, weather_delta_mm=s.weather_delta_mm,weather_season=s.weather_season,market_prices=s.market_prices,field_record=s.field_record)
 
 
 # ---------------------------------------------------------------------------
@@ -65,7 +65,7 @@ with st.sidebar:
                 unsafe_allow_html=True)
     district = st.selectbox("District", DISTRICTS, index=DISTRICTS.index("Sangrur")
                             if "Sangrur" in DISTRICTS else 0)
-    hectares = st.slider("Land (hectares)", 0.5, 10.0, 2.0, 0.5,
+    hectares = st.slider("Land (hectares)", 0.5, 10.0, 2.0, 0.01,
                          help="1 hectare = 2.47 acres")
     st.caption(f"{hectares / HA_PER_ACRE:.1f} acres · "
                f"double-cropped = {hectares * 2:.1f} ha of crops a year")

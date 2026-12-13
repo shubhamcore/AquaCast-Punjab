@@ -12,16 +12,26 @@ def pump_limit(forecast, baseline_draft, *, depth=None, intake=None, flow=None, 
         return PumpDecision(min(cap,limit) if cap is not None else limit,reason)
     if depth is not None and intake is not None and intake <= depth:
         return bounded(0, "Measured water is at or below the intake. Verify access before committing.")
-    if not forecast or forecast["coverage"] < 80:
+    from math import isfinite
+    complete=forecast and all(type(forecast.get(k)) in (int,float) and isfinite(forecast[k]) for k in ("point","current","radius","coverage")) and forecast["radius"]>=0 and 0<=forecast["coverage"]<=100
+    if not complete:
+        if depth is not None and intake is not None and intake-depth <= margin:
+            return bounded(0,"Unverified intake margin. Pause pumping plans until a dated field check.")
+
         return bounded(baseline_draft, "Limited forecast evidence: avoid increasing annual pumping.")
     change = forecast["point"] - forecast["current"]
-    upper_change = change + forecast["radius"]
+    upper_change = max(0,change + max(forecast["radius"],forecast.get("pooled_radius",0)),forecast.get("field_stress_m",0))
+    low_quality = min(forecast["coverage"],forecast.get("field_coverage",100)) < 80
     if depth is not None and intake is not None:
         remaining = intake - depth - upper_change
         if remaining <= 0:
             return bounded(0, "Stress scenario reaches the intake. Verify water access before committing.")
+        if low_quality and remaining <= margin:
+            return bounded(0,"Low historical coverage and limited plausible intake margin. Verify onsite before pumping.")
         if remaining < margin:
             return bounded(baseline_draft, "Limited intake margin: keep pumping at or below the current farm.")
+    if low_quality:
+        return bounded(baseline_draft,"Low historical coverage. Check local headroom and avoid expanding annual pumping.")
     if change > forecast["radius"]:
         return bounded(baseline_draft, "Decline exceeds the interval radius: avoid increasing pumping.")
     from datetime import date

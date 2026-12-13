@@ -8,7 +8,7 @@ from pathlib import Path
 from .farm_twin import evaluate
 from .optimizer import IRRIGATION_CAPEX_INR_PER_HA, RESIDUE_CAPEX_INR_PER_HA, optimize
 
-VERSION = "3.0.0"
+VERSION = "3.1.0"
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -33,6 +33,7 @@ class Terms:
 
     input_shock_pct: float = 0
     extra_pumping_inr_m3: float = 0
+    transition_limit_pct: float = 100
     starting_cash: float | None = None
     reserve: float = 0
     household: float = 0
@@ -44,6 +45,8 @@ class Terms:
     hours: float | None = None
 
     def __post_init__(self):
+        if not 0<=self.transition_limit_pct<=100:
+            raise ValueError("Check the seasonal transition limit.")
         optional={"current_income","drip_quote","starting_cash","pump_depth","intake","flow","hours"}
         if any(value is None and key not in optional for key,value in asdict(self).items()):
             raise ValueError("A required financial input is missing.")
@@ -79,6 +82,8 @@ def transition_cost(base, plan, terms):
 def cashflow(base, plan, current, proposed, terms):
     from .crop_library import CROPS
 
+    if base.field_record.get("debt_payments"):
+        terms=replace(terms,annual_debt=sum(r["inr"] for r in base.field_record["debt_payments"]))
     equipment, other = transition_cost(base, plan, terms)
     capex = equipment + other
     subsidy = min(equipment, terms.subsidy)
@@ -88,7 +93,8 @@ def cashflow(base, plan, current, proposed, terms):
     emi = monthly_payment(principal, terms.annual_rate, terms.years)
     maintenance = equipment * terms.maintenance_pct / 100
     # Late-transplant losses reduce grain yield (and revenue) while cultivation costs stay fixed.
-    cultivation = sum((CROPS[c].gross_inr_ha - CROPS[c].net_return_inr_ha) * area
+    from .field_record import cost_ha
+    cultivation = sum(cost_ha(plan,c) * area
                       for c, area in proposed.crop_area_ha.items())
     gross = proposed.crop_income_inr + cultivation
     observed_income = current.income_inr if terms.current_income is None else terms.current_income
@@ -101,19 +107,24 @@ def cashflow(base, plan, current, proposed, terms):
     after_debt = adjusted_income - maintenance - 12 * emi - terms.annual_debt
     stress_cash = after_debt - (gross - stressed_gross) - cultivation*terms.input_shock_pct/100
     gain = adjusted_income - observed_income - maintenance
-    from .liquidity import project
-    ledger = project(proposed, terms, down, subsidy, emi, maintenance + operating, observed_income-current.income_inr+base_operating)
-    base_ledger = project(current,terms,0,0,0,0,observed_income-current.income_inr)
+    from .liquidity import cases, project
+    monthly_cases = cases(proposed, terms, down, subsidy, emi, maintenance + operating, observed_income-current.income_inr+base_operating)
+    ledger = monthly_cases["Normal"]
+    base_cases = cases(current,terms,0,0,0,base_operating,observed_income-current.income_inr+base_operating)
+    base_ledger=base_cases["Normal"]
+    stress_cash=monthly_cases["Moderate"]["annual_after_debt"]
     # Discount annual incremental equity flows, with the immediate contribution at time zero.
     npv = -down + sum((cash-base_cash+(down if i==0 else 0))/(1.08**(i+1))
                       for i,(cash,base_cash) in enumerate(zip(ledger["yearly_cash"],base_ledger["yearly_cash"])))
-    base_cost = sum((CROPS[k].gross_inr_ha-CROPS[k].net_return_inr_ha)*a for k,a in current.crop_area_ha.items())
+    base_cost = sum(cost_ha(base,k)*a for k,a in current.crop_area_ha.items())
     loss_fraction = 1 - (1-terms.yield_shock_pct/100)*(1-terms.price_shock_pct/100)
     baseline_stressed = observed_income - terms.annual_debt - (current.crop_income_inr+base_cost)*loss_fraction - base_cost*terms.input_shock_pct/100
+    baseline_stressed=base_cases["Moderate"]["annual_after_debt"]
     feasible = (
-        (ledger["minimum_balance"] is None or ledger["minimum_balance"] >= terms.reserve-1e-6)
+        all(v["minimum_balance"] is None or v["minimum_balance"] >= terms.reserve-1e-6 for v in monthly_cases.values())
         and (terms.reserve == 0 or ledger["liquidity_checked"])
         and (ledger["liquidity_checked"] or ledger["first_year_cash"] >= terms.income_floor - 1e-6)
+        and (terms.income_floor==0 or monthly_cases["Severe"]["annual_after_debt"]>=terms.income_floor-1e-6)
         and after_debt >= observed_income - terms.annual_debt - 1e-6 and
         down + 1e-6 >= net_capex * terms.minimum_down_pct / 100
         and emi <= terms.monthly_limit + 1e-6
@@ -121,16 +132,17 @@ def cashflow(base, plan, current, proposed, terms):
         and proposed.yield_t * (1 - terms.yield_shock_pct / 100) >= terms.minimum_yield
         and proposed.climate_risk <= terms.max_climate_risk
     )
+    ledger = dict(ledger, monthly_balance=ledger["monthly_balance"][:12])
     return dict(operating=operating,equipment=equipment,switching_and_residue=other,existing_debt=terms.annual_debt,gross=gross, cultivation=cultivation, capex=capex, subsidy=subsidy, down=down,
                 principal=principal, emi=emi, annual_emi=emi * 12,
                 lifetime_interest=emi * 12 * terms.years - principal, maintenance=maintenance,
                 annual_cash=after_debt, stressed_cash=stress_cash, npv=npv,
                 payback=net_capex / gain if gain > 0 else None,
                 roi_pct=100 * (gain * terms.years - net_capex) / net_capex if net_capex > 0 else None,
-                baseline_stressed=baseline_stressed,baseline_first_year=base_ledger["first_year_cash"], feasible=feasible, **ledger)
+                monthly_cases=monthly_cases, break_even_npv_grant=max(0,-npv),break_even_year_one_grant=max(0,base_ledger["first_year_cash"]-ledger["first_year_cash"]),baseline_stressed=baseline_stressed,baseline_first_year=base_ledger["first_year_cash"], feasible=feasible, **ledger)
 
 
-def alternatives(base, terms, forecast_override="bundled"):
+def alternatives(base, terms, forecast_override="bundled", include_catalogue=False):
     from .adaptive import issue_forecast
     from .pump_limits import pump_limit
     if forecast_override == "bundled":
@@ -149,13 +161,27 @@ def alternatives(base, terms, forecast_override="bundled"):
         "Balanced Sustainability": lambda r: r[3],
         "Low Budget": lambda r: (-r[2]["capex"], r[3]),
         "No New Loan": lambda r: (r[2]["principal"] == 0, r[3]),
+        "Financially Safest": lambda r: (-r[2]["monthly_cases"]["Severe"]["required_opening_cash"],r[2]["npv"]),
+        "Phased Transition": lambda r: (r[3], -r[2]["capex"]),
         "Lowest Climate Risk": lambda r: (-r[1].climate_risk, r[3]),
     }
+    cotton_share = base.allocation.get("cotton",0)
+    from datetime import date
+    quote_date=base.field_record.get("quote_date")
+    quote_recent=quote_date and 0<=(date.today()-date.fromisoformat(quote_date)).days<=30
+    cotton_supported = (quote_recent and base.soil!="sandy" and base.field_record.get("review") and base.field_record.get("quote_inr_q",0)>0 and base.market_prices.get("cotton")==10*base.field_record["quote_inr_q"])
     selected = {}
+    catalogue = []
     eligible = 0
     for row in result.plans.itertuples(index=False):
+        if row.allocation.get("cotton",0)>cotton_share+1e-9 and not cotton_supported:
+            continue
         plan = replace(base, name="Action plan", allocation=row.allocation,
                        irrigation=row.irrigation, residue=row.residue)
+        from .crop_library import CROPS
+        new_share = max(sum(max(0,v-base.allocation.get(k,0)) for k,v in plan.allocation.items() if CROPS[k].season==season) for season in ("Kharif","Rabi","Zaid"))
+        if new_share>terms.transition_limit_pct/100+1e-8:
+            continue
         # Capital, production and modelled income pre-screen. Final checks use evaluate().
         equipment, rest = transition_cost(base, plan, terms)
         cost = equipment + rest - min(equipment, terms.subsidy)
@@ -167,6 +193,8 @@ def alternatives(base, terms, forecast_override="bundled"):
         if limit.cap_m3 is not None and outcome.gw_draft_m3 > limit.cap_m3+1e-6:
             continue
         finance = cashflow(base, plan, current, outcome, terms)
+        if terms.flow is not None and terms.hours is not None and any(c["pumping_m3"]>terms.flow*terms.hours+1e-6 for c in finance["monthly_cases"].values()):
+            continue
         finance.update(pumping_cap_m3=limit.cap_m3, pumping_reason=limit.reason, forecast=forecast)
         if finance["feasible"]:
             eligible += 1
@@ -176,11 +204,16 @@ def alternatives(base, terms, forecast_override="bundled"):
             carbon_saving = (current.co2e_t-outcome.co2e_t)/max(abs(current.co2e_t),1)
             score = .45*cash_gain + .35*water_saving + .20*carbon_saving
             candidate = (plan,outcome,finance,score)
+            catalogue.append(dict(rotation=plan.allocation,irrigation=plan.irrigation,residue=plan.residue,pumping_m3=outcome.gw_draft_m3,annual_cash=finance["annual_cash"],first_year=finance["first_year_cash"],npv=finance["npv"],severe_working_capital=finance["monthly_cases"]["Severe"]["required_opening_cash"]))
             for name,key in criteria.items():
+                if name=="Phased Transition" and not 0<new_share<=0.30+1e-8:
+                    continue
                 if name not in selected or key(candidate)>key(selected[name]):
                     selected[name] = candidate
     if selected and selected["No New Loan"][2]["principal"]:
         selected.pop("No New Loan")
+    if include_catalogue:
+        return selected,result.n_evaluated,eligible,catalogue
     return selected, result.n_evaluated, eligible
 
 

@@ -15,4 +15,4 @@ for module in ("streamlit", "torch", "geopandas", "openpyxl", "plotly", "reportl
 from src.adaptive import issue_forecast
 for district in ("Sangrur","Ludhiana","Moga"):
     assert len(issue_forecast(district))==3
-print("AquaCast 3.0 prerequisites and nine district forecasts are ready.")
+print("AquaCast 3.1 prerequisites and nine district forecasts are ready.")

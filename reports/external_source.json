@@ -1,0 +1,14 @@
+{
+  "url": "https://nwdp.nwic.gov.in/dataset/ff1f7483-583f-44f4-aa70-7c02b7c6a4fc/resource/bb91daa1-98e5-4870-ba07-f93806c8dbea/download/gwl_tel_6_hourly_punjab_gw_pb_2026_2030.csv",
+  "resource": "bb91daa1-98e5-4870-ba07-f93806c8dbea",
+  "producer": "Punjab Ground Water Department via National Water Data Portal",
+  "retrieved": "2026-12-13",
+  "source_rows": 1220044,
+  "sha256": "801de9b64229ec8cb03144f4be66c2bf8b104f38c8e03a5c386083cd5bbd03b2",
+  "latest_timestamp_by_district": {
+    "Ludhiana": "2026-12-12 18:00:00",
+    "Moga": "2026-12-12 18:00:00",
+    "Sangrur": "2026-12-12 18:00:00"
+  },
+  "retained_source_rows": 1093
+}

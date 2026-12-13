@@ -43,6 +43,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import torch
+# Small CPU batches on portable Windows and the shared Cloud worker.
+torch.set_num_threads(min(2,torch.get_num_threads()))
 import torch.nn as nn
 from torch.utils.data import DataLoader, TensorDataset
 

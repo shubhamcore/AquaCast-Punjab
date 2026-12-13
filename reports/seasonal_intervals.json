@@ -1,0 +1,362 @@
+[
+  {
+    "district": "Sangrur",
+    "horizon": 30,
+    "fold": 1,
+    "model": "Seasonal change",
+    "n": 335,
+    "calibration_n": 154,
+    "issue_radius_m": 0.10099999999999909,
+    "issue_calibration_n": 91,
+    "pooled": {
+      "coverage_pct": 100.0,
+      "width_m": 0.5240000000000151,
+      "interval_score_m": 0.5240000000000151
+    },
+    "seasonal": {
+      "coverage_pct": 100.0,
+      "width_m": 0.45991044776120027,
+      "interval_score_m": 0.45991044776120027
+    }
+  },
+  {
+    "district": "Sangrur",
+    "horizon": 30,
+    "fold": 2,
+    "model": "Seasonal change",
+    "n": 184,
+    "calibration_n": 335,
+    "issue_radius_m": 0.06099999999999284,
+    "issue_calibration_n": 91,
+    "pooled": {
+      "coverage_pct": 100.0,
+      "width_m": 0.2919999999999874,
+      "interval_score_m": 0.2919999999999874
+    },
+    "seasonal": {
+      "coverage_pct": 98.36956521739131,
+      "width_m": 0.2584782608695602,
+      "interval_score_m": 0.25934782608695567
+    }
+  },
+  {
+    "district": "Sangrur",
+    "horizon": 60,
+    "fold": 1,
+    "model": "Seasonal change",
+    "n": 305,
+    "calibration_n": 124,
+    "issue_radius_m": 0.12599999999999767,
+    "issue_calibration_n": 76,
+    "pooled": {
+      "coverage_pct": 100.0,
+      "width_m": 0.7320000000000135,
+      "interval_score_m": 0.7320000000000135
+    },
+    "seasonal": {
+      "coverage_pct": 100.0,
+      "width_m": 0.6694950819672192,
+      "interval_score_m": 0.6694950819672192
+    }
+  },
+  {
+    "district": "Sangrur",
+    "horizon": 60,
+    "fold": 2,
+    "model": "Seasonal change",
+    "n": 184,
+    "calibration_n": 305,
+    "issue_radius_m": 0.10099999999998488,
+    "issue_calibration_n": 76,
+    "pooled": {
+      "coverage_pct": 100.0,
+      "width_m": 0.3959999999999866,
+      "interval_score_m": 0.3959999999999866
+    },
+    "seasonal": {
+      "coverage_pct": 100.0,
+      "width_m": 0.37785869565217345,
+      "interval_score_m": 0.37785869565217345
+    }
+  },
+  {
+    "district": "Sangrur",
+    "horizon": 90,
+    "fold": 1,
+    "model": "Seasonal change",
+    "n": 275,
+    "calibration_n": 94,
+    "issue_radius_m": 0.14099999999999113,
+    "issue_calibration_n": 46,
+    "pooled": {
+      "coverage_pct": 100.0,
+      "width_m": 0.7459999999999667,
+      "interval_score_m": 0.7459999999999667
+    },
+    "seasonal": {
+      "coverage_pct": 100.0,
+      "width_m": 0.7194036363636155,
+      "interval_score_m": 0.7194036363636155
+    }
+  },
+  {
+    "district": "Sangrur",
+    "horizon": 90,
+    "fold": 2,
+    "model": "Research LSTM",
+    "n": 184,
+    "calibration_n": 275,
+    "issue_radius_m": 0.21352883911132636,
+    "issue_calibration_n": 46,
+    "pooled": {
+      "coverage_pct": 94.56521739130434,
+      "width_m": 0.40101971435547057,
+      "interval_score_m": 0.4473229542607858
+    },
+    "seasonal": {
+      "coverage_pct": 94.02173913043478,
+      "width_m": 0.37697576041843717,
+      "interval_score_m": 0.43536294953719584
+    }
+  },
+  {
+    "district": "Ludhiana",
+    "horizon": 30,
+    "fold": 1,
+    "model": "Seasonal change",
+    "n": 335,
+    "calibration_n": 154,
+    "issue_radius_m": 0.09799999999999898,
+    "issue_calibration_n": 91,
+    "pooled": {
+      "coverage_pct": 100.0,
+      "width_m": 0.4999999999999929,
+      "interval_score_m": 0.4999999999999929
+    },
+    "seasonal": {
+      "coverage_pct": 100.0,
+      "width_m": 0.43938507462686366,
+      "interval_score_m": 0.43938507462686366
+    }
+  },
+  {
+    "district": "Ludhiana",
+    "horizon": 30,
+    "fold": 2,
+    "model": "Seasonal change",
+    "n": 184,
+    "calibration_n": 335,
+    "issue_radius_m": 0.05799999999999983,
+    "issue_calibration_n": 91,
+    "pooled": {
+      "coverage_pct": 100.0,
+      "width_m": 0.269999999999996,
+      "interval_score_m": 0.269999999999996
+    },
+    "seasonal": {
+      "coverage_pct": 98.91304347826086,
+      "width_m": 0.24059782608695582,
+      "interval_score_m": 0.24114130434782527
+    }
+  },
+  {
+    "district": "Ludhiana",
+    "horizon": 60,
+    "fold": 1,
+    "model": "Seasonal change",
+    "n": 305,
+    "calibration_n": 124,
+    "issue_radius_m": 0.12199999999999633,
+    "issue_calibration_n": 76,
+    "pooled": {
+      "coverage_pct": 100.0,
+      "width_m": 0.6979999999999933,
+      "interval_score_m": 0.6979999999999933
+    },
+    "seasonal": {
+      "coverage_pct": 100.0,
+      "width_m": 0.6399999999999971,
+      "interval_score_m": 0.6399999999999971
+    }
+  },
+  {
+    "district": "Ludhiana",
+    "horizon": 60,
+    "fold": 2,
+    "model": "Seasonal change",
+    "n": 184,
+    "calibration_n": 305,
+    "issue_radius_m": 0.09600000000000364,
+    "issue_calibration_n": 76,
+    "pooled": {
+      "coverage_pct": 100.0,
+      "width_m": 0.38000000000000256,
+      "interval_score_m": 0.38000000000000256
+    },
+    "seasonal": {
+      "coverage_pct": 100.0,
+      "width_m": 0.3523369565217365,
+      "interval_score_m": 0.3523369565217365
+    }
+  },
+  {
+    "district": "Ludhiana",
+    "horizon": 90,
+    "fold": 1,
+    "model": "Seasonal change",
+    "n": 275,
+    "calibration_n": 94,
+    "issue_radius_m": 0.13600000000000634,
+    "issue_calibration_n": 46,
+    "pooled": {
+      "coverage_pct": 100.0,
+      "width_m": 0.7180000000000035,
+      "interval_score_m": 0.7180000000000035
+    },
+    "seasonal": {
+      "coverage_pct": 100.0,
+      "width_m": 0.6917672727272758,
+      "interval_score_m": 0.6917672727272758
+    }
+  },
+  {
+    "district": "Ludhiana",
+    "horizon": 90,
+    "fold": 2,
+    "model": "Seasonal naive",
+    "n": 184,
+    "calibration_n": 275,
+    "issue_radius_m": 0.08599999999999852,
+    "issue_calibration_n": 46,
+    "pooled": {
+      "coverage_pct": 100.0,
+      "width_m": 0.3200000000000003,
+      "interval_score_m": 0.3200000000000003
+    },
+    "seasonal": {
+      "coverage_pct": 91.84782608695652,
+      "width_m": 0.28916304347826005,
+      "interval_score_m": 0.3666630434782609
+    }
+  },
+  {
+    "district": "Moga",
+    "horizon": 30,
+    "fold": 1,
+    "model": "Seasonal change",
+    "n": 335,
+    "calibration_n": 154,
+    "issue_radius_m": 0.08300000000000196,
+    "issue_calibration_n": 91,
+    "pooled": {
+      "coverage_pct": 100.0,
+      "width_m": 0.5219999999999914,
+      "interval_score_m": 0.5219999999999914
+    },
+    "seasonal": {
+      "coverage_pct": 100.0,
+      "width_m": 0.46016716417909764,
+      "interval_score_m": 0.46016716417909764
+    }
+  },
+  {
+    "district": "Moga",
+    "horizon": 30,
+    "fold": 2,
+    "model": "Seasonal change",
+    "n": 184,
+    "calibration_n": 335,
+    "issue_radius_m": 0.045999999999999375,
+    "issue_calibration_n": 91,
+    "pooled": {
+      "coverage_pct": 100.0,
+      "width_m": 0.2980000000000018,
+      "interval_score_m": 0.2980000000000018
+    },
+    "seasonal": {
+      "coverage_pct": 95.65217391304348,
+      "width_m": 0.26615217391304186,
+      "interval_score_m": 0.26843478260869374
+    }
+  },
+  {
+    "district": "Moga",
+    "horizon": 60,
+    "fold": 1,
+    "model": "Seasonal change",
+    "n": 305,
+    "calibration_n": 124,
+    "issue_radius_m": 0.12500000000000355,
+    "issue_calibration_n": 76,
+    "pooled": {
+      "coverage_pct": 100.0,
+      "width_m": 0.7219999999999942,
+      "interval_score_m": 0.7219999999999942
+    },
+    "seasonal": {
+      "coverage_pct": 100.0,
+      "width_m": 0.655311475409832,
+      "interval_score_m": 0.655311475409832
+    }
+  },
+  {
+    "district": "Moga",
+    "horizon": 60,
+    "fold": 2,
+    "model": "Seasonal change",
+    "n": 184,
+    "calibration_n": 305,
+    "issue_radius_m": 0.0659999999999954,
+    "issue_calibration_n": 76,
+    "pooled": {
+      "coverage_pct": 100.0,
+      "width_m": 0.396000000000015,
+      "interval_score_m": 0.396000000000015
+    },
+    "seasonal": {
+      "coverage_pct": 100.0,
+      "width_m": 0.3937065217391195,
+      "interval_score_m": 0.3937065217391195
+    }
+  },
+  {
+    "district": "Moga",
+    "horizon": 90,
+    "fold": 1,
+    "model": "Seasonal change",
+    "n": 275,
+    "calibration_n": 94,
+    "issue_radius_m": 0.13900000000000645,
+    "issue_calibration_n": 46,
+    "pooled": {
+      "coverage_pct": 100.0,
+      "width_m": 0.6920000000000073,
+      "interval_score_m": 0.6920000000000073
+    },
+    "seasonal": {
+      "coverage_pct": 100.0,
+      "width_m": 0.6681818181818254,
+      "interval_score_m": 0.6681818181818254
+    }
+  },
+  {
+    "district": "Moga",
+    "horizon": 90,
+    "fold": 2,
+    "model": "Research LSTM",
+    "n": 184,
+    "calibration_n": 275,
+    "issue_radius_m": 0.13312182617187673,
+    "issue_calibration_n": 46,
+    "pooled": {
+      "coverage_pct": 83.15217391304348,
+      "width_m": 0.33974914550780966,
+      "interval_score_m": 0.4403910131039829
+    },
+    "seasonal": {
+      "coverage_pct": 90.76086956521739,
+      "width_m": 0.3713004929915711,
+      "interval_score_m": 0.4139313470591663
+    }
+  }
+]

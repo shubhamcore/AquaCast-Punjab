@@ -269,7 +269,7 @@ with c[0]:
     district = st.selectbox("District", DISTRICTS,
                             index=DISTRICTS.index(profile.get("district", "Sangrur")))
 with c[1]:
-    hectares = st.slider("Land (ha)", 0.5, 10.0, profile.get("hectares", 2.0), 0.5)
+    hectares = st.slider("Land (ha)", 0.5, 10.0, profile.get("hectares", 2.0), 0.01)
 with c[2]:
     lang = st.selectbox("Language", ["en", "hi", "pa"], index=2,
                         format_func=lambda k: {"en": "English", "hi": "हिंदी",

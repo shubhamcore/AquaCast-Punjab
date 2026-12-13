@@ -12,11 +12,15 @@ from .action_plan import Terms, alternatives, scenario_id, VERSION
 from .carbon import IRRIGATION_LABELS, RESIDUE_PATHS
 from .crop_library import CROPS
 from .farm_twin import evaluate
+from .finals_ui import inputs as case_inputs, comparison, monthly as monthly_chart
+from .finals_decisions import benchmark, break_even
+from .field_record import clean
+from pathlib import Path
 
 
 @st.cache_data(show_spinner="Checking crop plans against your cash-flow limits…", max_entries=24)
 def cached_alternatives(base, terms, calculation_schema):
-    return alternatives(base, terms)
+    return alternatives(base, terms, include_catalogue=True)
 
 
 def report_pdf(data):
@@ -45,9 +49,10 @@ def render_action_plan(default):
     """Return the current profile and any applied plan for this exact profile."""
     st.subheader("AquaCast Smart Action Plan")
     st.caption("District-level model · Illustrative costs and crop returns. Start with the cash you can actually commit.")
+    st.caption("Groundwater uses a 2 October 2026 historical district replay. Public well telemetry and refreshed weather are separate sources. Intake checks also stress local headroom against observed district well changes.")
     from .scenario_io import restore
     scope = (default.district, default.hectares)
-    uploaded = st.file_uploader("Reopen a saved AquaCast 3.0 scenario",type=["json"])
+    uploaded = st.file_uploader("Reopen a saved AquaCast scenario",type=["json"])
     if uploaded and st.button("Recalculate saved inputs"):
         try:
             loaded, limits, objective, notes = restore(uploaded.getvalue())
@@ -59,7 +64,7 @@ def render_action_plan(default):
         except ValueError as exc:
             st.error(str(exc))
     with st.expander("Compare two saved farm scenarios"):
-        files = st.file_uploader("Choose two local 3.0 JSON exports",type=["json"],accept_multiple_files=True)
+        files = st.file_uploader("Choose two local AquaCast JSON exports",type=["json"],accept_multiple_files=True)
         if files and st.button("Recalculate both scenarios"):
             try:
                 if len(files)!=2:
@@ -67,7 +72,8 @@ def render_action_plan(default):
                 records=[]
                 for uploaded_case in files:
                     farm, limits, objective, _ = restore(uploaded_case.getvalue())
-                    cases, _, _ = cached_alternatives(farm,limits,"3.0-market-history")
+                    cases, _, _, _ = cached_alternatives(farm,limits,VERSION)
+                    cases["Retain current rotation"]=benchmark(farm,limits)
                     if objective not in cases:
                         records.append({"File":uploaded_case.name,"Result":"No feasible matching option"})
                         continue
@@ -91,14 +97,17 @@ def render_action_plan(default):
         history_file=st.file_uploader("Optional local market history (CSV, INR/quintal)",type=["csv"])
         local_prices={}
         market_note=""
-        if history_file:
+        historical=st.checkbox('Explore archived December 2025 Punjab seed-cotton mandi prices',value=False)
+        if historical:st.caption('Historical secondary source, INR/quintal. Published cotton market circulars, 16 and 19 December 2025. See reports/MARKET.md for documents and grades.')
+        if history_file or historical:
             try:
-                quotes=read_quotes(history_file.getvalue())
+                quotes=read_quotes(history_file.getvalue() if history_file else (Path(__file__).resolve().parents[1]/'data/punjab_historical_kapas.csv').read_bytes())
                 market=st.selectbox("Market in price file",sorted(quotes.market.unique()))
                 deduction=st.number_input("Total transport, fees and handling (INR/quintal)",0.0,100000.0)
                 local_prices=farm_gate_prices(quotes,market,deduction)
                 latest=quotes.loc[quotes.market==market].drop_duplicates("crop",keep="last")
                 market_note=f"{market}; user-supplied modal quotes less INR {deduction:g}/quintal; "+", ".join(f"{r.crop} {r.date.date()}" for r in latest.itertuples())
+                if not history_file:market_note=market_note.replace("user-supplied","archived December 2025")
                 st.dataframe(quotes.loc[quotes.market==market],hide_index=True)
                 st.caption(market_note+". Price history does not establish procurement.")
             except (ValueError,TypeError,AttributeError,UnicodeError) as exc:
@@ -123,7 +132,7 @@ def render_action_plan(default):
                 typical = st.number_input("Usual rain for that five-day window (mm)",0.0,150.0,10.0)
                 priority = st.selectbox("Priority", ["Balanced Sustainability", "Maximum Income",
                                                       "Maximum Water Saving", "Low Budget",
-                                                      "No New Loan", "Lowest Climate Risk"])
+                                                      "No New Loan", "Lowest Climate Risk","Financially Safest","Phased Transition","Retain current rotation"])
             with right:
                 budget = st.number_input("Available cash for transition (INR)", 0, 10_000_000, 10000, 1000)
                 income = st.number_input("Reported annual farm income (INR, optional)", min_value=0, value=None)
@@ -153,12 +162,23 @@ def render_action_plan(default):
                 intake = st.number_input("Depth of pump intake (m below ground)",min_value=0.0,value=None)
                 flow = st.number_input("Measured pump discharge (m³/hour)",min_value=0.0,value=None)
                 hours = st.number_input("Available pumping hours per year",min_value=0.0,max_value=8760.0,value=None)
+            transition=st.slider("Maximum new crop area in any season (%)",0,100,100,10)
+            actual_mix=st.text_input('Optional full current crop mix (JSON shares by crop)',placeholder='{"paddy":0.7,"maize":0.3,"wheat":1.0}')
+            raw_case=case_inputs()
             analyze = st.form_submit_button("Analyze farm", type="primary")
     scope = (default.district, default.hectares)
     if analyze:
         if price is not None and not source.strip():
             st.error("Enter the source and date for the local maize price.")
             return default, None, None
+        try:
+            field=clean(raw_case)
+            allocation=json.loads(actual_mix) if actual_mix.strip() else {"paddy":paddy/100,"maize":1-paddy/100,"wheat":wheat/100,"oilseeds":1-wheat/100}
+            from .field_record import verify_shares
+            verify_shares(allocation)
+        except (ValueError,TypeError) as exc:
+            st.error(str(exc));return default,None,None
+        if field.get("quote_inr_q"):local_prices["cotton"]=10*field["quote_inr_q"]
         delta = 0.0
         weather_season = "Kharif"
         context = [village, "Local maize quote: "+source if price is not None else "Crop-library prices for crops without a quote"]
@@ -180,10 +200,10 @@ def render_action_plan(default):
                 st.warning("Weather unavailable. Using the selected seasonal scenario only.")
                 context.append("Weather unavailable: seasonal assumptions")
         village = " | ".join(filter(None,context))
-        base = replace(default, allocation={"paddy": paddy / 100, "maize": 1 - paddy / 100,
-                                            "wheat": wheat / 100, "oilseeds": 1 - wheat / 100},
+        base = replace(default, allocation=allocation,field_record=field,
                        irrigation=irrigation, residue=residue, canal=canal, rainfall=rain, soil=soil, maize_price_inr_t=price, weather_delta_mm=delta,weather_season=weather_season,market_prices=local_prices)
-        terms = Terms(budget=budget, monthly_limit=monthly, annual_debt=debt,
+        if field.get("debt_payments"):debt=sum(r["inr"] for r in field["debt_payments"])
+        terms = Terms(transition_limit_pct=transition,budget=budget, monthly_limit=monthly, annual_debt=debt,
                       input_shock_pct=cost_shock,extra_pumping_inr_m3=energy_cost,starting_cash=opening,reserve=reserve,household=household,subsidy_delay=subsidy_delay,sale_delay=sale_delay,
                       pump_depth=depth,intake=intake,flow=flow,hours=hours,
                       income_floor=minimum, annual_rate=rate, years=years, subsidy=subsidy,
@@ -198,7 +218,20 @@ def render_action_plan(default):
         st.session_state.pop("applied_action_plan", None)
         return default, None, None
     _, base, terms, priority, village, generated = request
-    options, count, eligible = cached_alternatives(base, terms,"3.0-market-history")
+    with st.expander("Update field follow-up or correct a saved case"):
+        record_text=st.text_area("Anonymous field record (JSON)",json.dumps(base.field_record,indent=2,ensure_ascii=False),key="edit_"+generated)
+        if st.button("Save field update and recalculate"):
+            try:
+                record=clean(json.loads(record_text));prices=dict(base.market_prices)
+                if base.field_record.get("quote_inr_q"):prices.pop("cotton",None)
+                if record.get("quote_inr_q"):prices["cotton"]=10*record["quote_inr_q"]
+                updated=replace(base,field_record=record,market_prices=prices)
+                st.session_state["action_request"]=(scope,updated,terms,priority,village,datetime.now(timezone.utc).isoformat(timespec="microseconds"))
+                st.session_state.pop("applied_action_plan",None);st.session_state.pop("previous_action_plan",None);st.rerun()
+            except (TypeError,ValueError) as exc:st.error(str(exc))
+    options,count,eligible,records=cached_alternatives(base,terms,VERSION)
+    options=dict(options)
+    retain=comparison(options,base,terms,records)
     st.caption(f"{eligible:,} feasible of {count:,} agronomically screened candidates. Options may select the same crop plan.")
     if not options:
         from .adaptive import issue_forecast
@@ -211,8 +244,9 @@ def render_action_plan(default):
         st.caption(limit.reason)
         if limit.cap_m3 is not None:
             st.write(f"Annual pumping limit used: {limit.cap_m3:,.0f} m³.")
-        st.warning("No candidate protects current cash flow and meets these limits. Continue with the current plan while checking a buyer, local equipment quote or lower-cost trial with an adviser.")
-        return base, None, None
+        st.warning("No candidate met the limits. The current rotation is available as a financial reference. Verify water access and reserves before acting.")
+        retain[2].update(pumping_cap_m3=limit.cap_m3,pumping_reason=limit.reason)
+    options["Retain current rotation"]=retain
     if priority not in options:
         st.info(f"No {priority} option met the limits. Choose another option or revise the inputs.")
     st.dataframe(pd.DataFrame([
@@ -233,8 +267,12 @@ def render_action_plan(default):
         fc = finance["forecast"]
         st.caption(f"Historical district reference {fc['reference']} · {fc['model']} +{fc['horizon']} days · held-out interval coverage {fc['coverage']:.1f}%")
     st.caption(f"Matched downside: baseline INR {finance['baseline_stressed']:,.0f}/yr, option INR {finance['stressed_cash']:,.0f}/yr. Change price, yield, input costs or payment delay to test what reverses this decision.")
-    if finance["monthly_balance"]:
-        st.line_chart(pd.Series(finance["monthly_balance"],index=range(1,13),name="June to May closing cash (INR)"))
+    summaries=monthly_chart(finance,terms)
+    thresholds=break_even(base,plan,finance,terms)
+    with st.expander("What price, yield or transition support would close the gap?"):
+        st.write(f"Additional up-front incentive needed for year-one cash parity: INR {finance['break_even_year_one_grant']:,.0f}. For discounted NPV parity: INR {finance['break_even_npv_grant']:,.0f}.")
+        st.caption("Each row varies one crop on the proposed farm, holding the reference farm and all other prices, costs and yields fixed. A payment after year one cannot close that year's gap.")
+        st.dataframe(pd.DataFrame(thresholds),hide_index=True)
     current = evaluate(base)
     plan_id = scenario_id(base, plan, terms)
     st.write(f"**{label} · {plan_id}** · {_layout(plan)} · {IRRIGATION_LABELS[plan.irrigation]}")
@@ -244,7 +282,7 @@ def render_action_plan(default):
     st.caption("Balanced ranks feasible plans on relative changes from this farm: 45% cash, 35% groundwater and 20% emissions.")
     st.caption("Before committing, confirm local prices, buyers, equipment compatibility and the installed quote. Check crop dates with your adviser.")
     saved = st.session_state.get("applied_action_plan")
-    if st.button("Apply Recommended Plan", type="primary"):
+    if st.button("Apply Recommended Plan", type="primary",disabled=label=="Retain current rotation" and not eligible):
         st.session_state["previous_action_plan"] = saved
         saved = {"id": plan_id, "base": asdict(base), "plan": asdict(plan), "finance": finance,
                  "terms": asdict(terms), "label": label, "context":village, "version":VERSION,"generated":generated}
@@ -263,7 +301,7 @@ def render_action_plan(default):
                  "emi": "Monthly EMI (INR)", "annual_emi": "Annual EMI (INR)", "annual_cash": "Cash after debt (INR/yr)",
                  "stressed_cash": "Cash after downside and debt (INR/yr)", "npv": "Incremental equity NPV at 8% (INR)",
                  "payback": "Unlevered payback (years)", "roi_pct": "Unlevered ROI over comparison term (%)"}
-    st.caption(f"Exports below use the displayed comparison {plan_id}.")
+    st.caption("Exports use the applied plan when one is active. Otherwise they use the displayed comparison.")
     data = dict(priority=label, context=village, id=plan_id, version=VERSION, profile=profile, generated=generated, baseline=asdict(base),
                 plan=asdict(plan), terms=asdict(terms), finance=finance,
                 sections={
@@ -283,14 +321,24 @@ def render_action_plan(default):
                         f"Downside case: {terms.yield_shock_pct:g}% lower yields and {terms.price_shock_pct:g}% lower prices.",
                         "Sources: AquaCast crop library and district priors. See Forecast Lab for the district-level historical replay.",
                         "These are illustrative annual cash flows and modelled estimates. The report contains no verified emissions credits or loan approval."]})
+    data["sections"]["Field case and evidence"]=[f"{k}: {v}" for k,v in base.field_record.items()] or ["Illustrative reference. No field case entered."]
+    data["sections"]["Downside and working capital"]=[str(x) for x in summaries]
+    data["sections"]["First-year price and yield parity"]=[str(x) for x in thresholds]
+    data["sections"]["Decision limits"]=["Reported field inputs are user-supplied. Unentered items use model assumptions. A field quote or assessment needs independent verification. District replay is not a live well forecast."]
+    if saved and saved["id"]==plan_id:
+        saved["export"]=data
+    if saved and saved.get("export"):
+        data=saved["export"];plan_id=data["id"];finance=data["finance"]
+    ledger_rows=[dict(id=plan_id,version=VERSION,scenario=case,month=idx+1,net_INR=flow,closing_INR=(row["monthly_balance"][idx] if row["monthly_balance"] else None)) for case,row in finance["monthly_cases"].items() for idx,flow in enumerate(row["monthly_flow"])]
+    st.download_button("Monthly stress ledger CSV",pd.DataFrame(ledger_rows).to_csv(index=False),f"aquacast-{plan_id}-monthly.csv","text/csv",on_click="ignore")
     pdf, js, csv = st.columns(3)
     try:
         artifact = report_pdf(data)
     except ImportError:
         pdf.warning("PDF export requires ReportLab. CSV and JSON are available.")
     else:
-        pdf.download_button("Download Complete Farm Action Plan", artifact, f"aquacast-{plan_id}.pdf", "application/pdf")
-    js.download_button("Scenario JSON", json.dumps(data, ensure_ascii=False, indent=2), f"aquacast-{plan_id}.json", "application/json")
-    csv.download_button("Cash flow CSV", pd.DataFrame([dict(id=plan_id, **finance)]).to_csv(index=False),
-                        f"aquacast-{plan_id}.csv", "text/csv")
+        pdf.download_button("Download Complete Farm Action Plan", artifact, f"aquacast-{plan_id}.pdf", "application/pdf",on_click="ignore")
+    js.download_button("Scenario JSON", json.dumps(data, ensure_ascii=False, indent=2), f"aquacast-{plan_id}.json", "application/json",on_click="ignore")
+    csv.download_button("Cash flow CSV", pd.DataFrame([dict(id=plan_id,version=VERSION, **{k:v for k,v in finance.items() if not isinstance(v,(list,dict))})]).to_csv(index=False),
+                        f"aquacast-{plan_id}.csv", "text/csv",on_click="ignore")
     return base, saved, options

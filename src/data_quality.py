@@ -36,6 +36,7 @@ def get_weather(district):
     with urlopen(f"https://api.open-meteo.com/v1/forecast?{query}", timeout=8) as response:
         payload = json.loads(response.read(80_000))
     frame = pd.DataFrame(payload["daily"])
+    if not {"time","precipitation_sum","temperature_2m_max"}<=set(frame):raise ValueError("Weather response is missing daily fields.")
     rain=pd.to_numeric(frame.precipitation_sum,errors="coerce")
     dates=pd.to_datetime(frame.time,errors="coerce")
     if (frame.empty or rain.isna().any() or not rain.between(0,1000).all() or dates.isna().any()
@@ -67,7 +68,7 @@ def render_data_quality(district, frame, observations, model_config):
         ("Neighbour-well scenarios", "Synthetic Scenario", 0, "100% simulated",
          "Simulated layout for interference analysis; keep separate from official station markers.", ""),
         ("Groundwater replay output", "AI Forecast", 0, "30, 60 and 90 days",
-         "District level predicted from bundled inputs; field validation is pending.", ""),
+         "District level predicted from bundled inputs; see the external station-change evaluation and its coverage limits.", ""),
     ]
     st.dataframe(pd.DataFrame(records, columns=["Dataset", "Class", "Rows or observed days", "Coverage / gaps",
                                                "Units and processing", "Reference"]), hide_index=True)

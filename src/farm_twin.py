@@ -59,6 +59,7 @@ import numpy as np
 import pandas as pd
 
 from .config import get_prior
+from .field_record import cost_ha
 from .crop_library import CROPS, CropSpec, diversity_index
 from .carbon import (rotation_carbon, crop_carbon, circularity_summary,
                      IRRIGATION_VOLUME_FACTOR, IRRIGATION_LABELS,
@@ -137,13 +138,16 @@ class FarmScenario:
     maize_price_inr_t: float | None = None
     weather_delta_mm: float = 0.0
     weather_season: str = "Kharif"
+    field_record: dict = field(default_factory=dict)
     market_prices: dict = field(default_factory=dict)
 
     def __setstate__(self, state):
         # Older Streamlit cache entries predate market/season-specific overrides.
-        self.__dict__.update({"market_prices":{}, "weather_season":"Kharif", **state})
+        self.__dict__.update({"market_prices":{}, "field_record":{}, "weather_season":"Kharif", **state})
 
     def __post_init__(self):
+        from .field_record import clean
+        self.field_record=clean(self.field_record)
         if not np.isfinite(self.hectares) or self.hectares <= 0:
             raise ValueError("Area must be positive and finite.")
         if not isinstance(self.market_prices,dict) or any(k not in CROPS or type(v) not in (int,float) or not np.isfinite(v) or not 0<=v<=1000000 for k,v in self.market_prices.items()):
@@ -276,6 +280,18 @@ def crop_gross(scn, key):
     return crop.gross_inr_ha
 
 
+def stress_pumping(scn,rainfall):
+    from dataclasses import replace
+    scenario=replace(scn,rainfall=rainfall)
+    prior=get_prior(scn.district)
+    canal=float(prior.canal_share_pct or 0)/100
+    effective=float(np.clip(canal*CANAL_SCENARIOS[scn.canal],0,.85))
+    areas=scn.areas_ha()
+    shift=_transplant_factor(_shift_days(scn,areas))
+    residue=.92 if scn.residue in ("incorporate","mulch") else 1.
+    return sum(reference_field_need(scenario,k,canal)*IRRIGATION_VOLUME_FACTOR[scn.irrigation]*
+               (shift if k=="paddy" else 1)*residue*a*(1-effective) for k,a in areas.items())
+
 def evaluate(scn: FarmScenario) -> FarmOutcome:
     prior = get_prior(scn.district)
     canal_share = float(getattr(prior, "canal_share_pct", 0.0) or 0.0) / 100.0
@@ -325,7 +341,8 @@ def evaluate(scn: FarmScenario) -> FarmOutcome:
         yf = paddy_yield_factor if k == "paddy" else 1.0
         yield_t += c.yield_t_ha * yf * ha
         # yield loss hits gross revenue; costs are already sunk
-        net_crop = (c.net_return_inr_ha + yf * crop_gross(scn, k) - c.gross_inr_ha) * ha
+        from .field_record import cost_ha
+        net_crop = (yf * crop_gross(scn,k)-cost_ha(scn,k))*ha
         crop_income += net_crop
         row = row_by_crop[c.label]
         row["Net ₹"] = round(net_crop)
@@ -421,7 +438,7 @@ def linear_coefficients(scn: FarmScenario) -> dict:
             water_m3=field_ha, gw_m3=gw_ha,
             depletion_m=gw_ha * (1.0 - RETURN_FLOW_FRACTION) / max(area_m2 * sy, 1.0),
             yield_t=c.yield_t_ha,
-            income_inr=(c.net_return_inr_ha + crop_gross(scn, k) - c.gross_inr_ha + _residue_net_per_ha(k, rp)),
+            income_inr=(crop_gross(scn, k) - cost_ha(scn,k) + _residue_net_per_ha(k, rp)),
             co2e_t=co2_ha,
             residue_burned_t=(c.residue_burned_t_ha if scn.residue == "burn" else 0.0),
             residue_t=c.residue_t_ha,

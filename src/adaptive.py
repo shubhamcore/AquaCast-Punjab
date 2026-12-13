@@ -86,7 +86,7 @@ def research_model():
 
 
 @lru_cache(maxsize=12)
-def issue_forecast(district, mode="Adaptive"):
+def issue_forecast(district, mode="Adaptive", field_screen=True):
     from .model_lstm import live_window, predict
     frame = history(district)
     report = evidence()[district]
@@ -104,10 +104,16 @@ def issue_forecast(district, mode="Adaptive"):
         model = chosen[j]
         point = float(forecasts(frame, np.array([last]), h, np.array([neural[j]]))[model][0])
         diagnostic = record["candidates"][model]
-        out.append(dict(horizon=h, model=model, point=point, radius=diagnostic["radius_m"],
-                        coverage=diagnostic["coverage_pct"], rmse=diagnostic["rmse_m"],
+        from .forecast_status import intervals,stress_evidence
+        stress,field_coverage=stress_evidence(district) if field_screen else (0,0)
+        cell=next(r for r in intervals() if r["district"]==district and r["horizon"]==h and r["fold"]==2)
+        seasonal = model==cell["model"]
+        radius=cell["issue_radius_m"] if seasonal else diagnostic["radius_m"]
+        coverage=cell["seasonal"]["coverage_pct"] if seasonal else diagnostic["coverage_pct"]
+        out.append(dict(horizon=h, model=model, point=point, radius=radius,pooled_radius=diagnostic["radius_m"],
+                        coverage=coverage,field_coverage=field_coverage,field_stress_m=stress, rmse=diagnostic["rmse_m"],
                         reference=str(frame.date.iloc[-1].date()), current=float(frame[TARGET].iloc[-1]),
-                        data_version=report["dataset_sha256"][:12], version="3.0",
+                        data_version=report["dataset_sha256"][:12], version="3.1",
                         generated=datetime.now(timezone.utc).isoformat(timespec="seconds")))
     return out
 
