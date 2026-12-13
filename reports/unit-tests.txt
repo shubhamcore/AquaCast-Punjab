@@ -1,0 +1,25 @@
+2026-12-13 13:57:27.108 WARNING streamlit.runtime.caching.cache_data_api: No runtime found, using MemoryCacheStorageManager
+test_cash_only_alternatives (test_release.ReleaseTest.test_cash_only_alternatives) ... ok
+test_emi_and_total_interest (test_release.ReleaseTest.test_emi_and_total_interest) ... ok
+test_field_data_and_malformed_input (test_release.ReleaseTest.test_field_data_and_malformed_input) ... ok
+test_no_unfunded_drip (test_release.ReleaseTest.test_no_unfunded_drip) ... ok
+test_all_temporal_cells (test_v3.Release3.test_all_temporal_cells) ... ok
+test_area_normalization (test_v3.Release3.test_area_normalization) ... ok
+test_delayed_subsidy_and_sales (test_v3.Release3.test_delayed_subsidy_and_sales) ... ok
+test_financing_and_seasonal_deficit (test_v3.Release3.test_financing_and_seasonal_deficit) ... ok
+test_forecast_changes_feasible_set (test_v3.Release3.test_forecast_changes_feasible_set) ... ok
+test_incremental_pumping_cost_and_inputs (test_v3.Release3.test_incremental_pumping_cost_and_inputs) ... ok
+test_market_quote_unit_history_and_cost (test_v3.Release3.test_market_quote_unit_history_and_cost) ... ok
+test_measured_intake_and_canal (test_v3.Release3.test_measured_intake_and_canal) ... ok
+test_no_unsupported_real_well_claim (test_v3.Release3.test_no_unsupported_real_well_claim) ... ok
+test_rainfall_water_balance (test_v3.Release3.test_rainfall_water_balance) ... ok
+test_real_providers (test_v3.Release3.test_real_providers) ... ok
+test_scenario_restore_ignores_results (test_v3.Release3.test_scenario_restore_ignores_results) ... ok
+test_shock_and_transition (test_v3.Release3.test_shock_and_transition) ... ok
+test_weather_soil_and_price (test_v3.Release3.test_weather_soil_and_price) ... ok
+test_weather_stage_and_season (test_v3.Release3.test_weather_stage_and_season) ... ok
+
+----------------------------------------------------------------------
+Ran 19 tests in 13.364s
+
+OK

@@ -1,6 +1,6 @@
 {
   "version": "3.0.0",
-  "generated": "2026-12-12T22:20:33.007645+00:00",
+  "generated": "2026-12-12T22:31:56.129595+00:00",
   "case": "Illustrative Sangrur 2 ha cash-only demo",
   "scenario_id": "230ce6fc1bec",
   "baseline": {
@@ -19,7 +19,8 @@
     "soil": "loam",
     "maize_price_inr_t": null,
     "weather_delta_mm": 0.0,
-    "weather_season": "Kharif"
+    "weather_season": "Kharif",
+    "market_prices": {}
   },
   "proposed": {
     "name": "Action plan",
@@ -38,7 +39,8 @@
     "soil": "loam",
     "maize_price_inr_t": null,
     "weather_delta_mm": 0.0,
-    "weather_season": "Kharif"
+    "weather_season": "Kharif",
+    "market_prices": {}
   },
   "terms": {
     "budget": 10000,
@@ -128,7 +130,7 @@
       "current": 33.731,
       "data_version": "e5c4d1b15fbf",
       "version": "3.0",
-      "generated": "2026-12-12T22:20:29+00:00"
+      "generated": "2026-12-12T22:31:49+00:00"
     }
   }
 }

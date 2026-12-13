@@ -1,0 +1,98 @@
+const {chromium}=require('playwright');
+const fs=require('node:fs/promises');
+const assert=require('node:assert/strict');
+(async()=>{
+ const browser=await chromium.launch({headless:true,executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',args:['--disable-background-networking','--disable-gpu']});
+ const page=await browser.newPage({acceptDownloads:true});
+ const origin=process.env.AQUACAST_URL || 'https://aquacast-rise-full.streamlit.app/';
+ try{
+  await page.goto(origin,{waitUntil:'domcontentloaded',timeout:90000});
+  let app;
+  for(let i=0;i<100&&!app;i++){
+   for(const frame of page.frames())if(await frame.getByTestId('stSidebar').getByText('Finals build · Farm cash flow, local prices and phone advisory').count() && await frame.getByTestId('stFileUploader').filter({hasText:'Optional local market history'}).count())app=frame;
+   if(!app && i>0 && i%8===0)await page.reload({waitUntil:'domcontentloaded'});
+   if(!app){for(const frame of page.frames()){const wake=frame.getByText(/Yes, get this app back up/i).first();if(await wake.isVisible().catch(()=>false)){await wake.click({timeout:6000}).catch(()=>{});console.log("Requested free-tier wake");break}}if(i%6===0)console.log('Startup:',(await page.locator('body').innerText()).slice(0,240));await page.waitForTimeout(4000)}
+  }
+  assert.ok(app,'Anonymous session could not see the application.');
+  const sidebar=app.getByTestId('stSidebar');
+  await sidebar.getByText('AquaCast 3.0 · Punjab farm decision support').waitFor({timeout:90000});
+  console.log('Anonymous AquaCast 3.0 session',origin);
+  await app.getByRole('button',{name:'Load demo for this farm'}).click();
+  await app.getByRole('button',{name:'Apply Recommended Plan'}).click({timeout:180000});
+  await app.getByText(/Active plan .*Balanced Sustainability/).first().waitFor({timeout:90000});
+  const cashDownload=page.waitForEvent('download',{timeout:45000});
+  await app.getByText('Cash flow CSV',{exact:true}).first().click();
+  const cash=await cashDownload;
+  const cashBody=await fs.readFile(await cash.path(),'utf8');
+  const facts=JSON.parse(await fs.readFile(require('path').join(__dirname,'../reports/deck_facts.json'),'utf8'));
+  console.log("Public exported ID",cashBody.split(/\r?\n/)[1].split(',')[0],"expected",facts.scenario_id,"has year-one comparison",await app.getByText(/Keeping the current rotation gives/).count());
+  assert.ok(cashBody.includes('first_year_cash') && cashBody.includes(facts.scenario_id)); console.log('Applied case and downloaded case finance CSV',facts.scenario_id);
+  const pdfDownload=page.waitForEvent('download',{timeout:45000});
+  await app.getByText('Download Complete Farm Action Plan',{exact:true}).first().click();
+  const farmPdf=await pdfDownload;
+  assert.equal((await fs.readFile(await farmPdf.path())).subarray(0,5).toString(),'%PDF-');
+  console.log('Downloaded real PDF',farmPdf.suggestedFilename());
+  assert.equal(await sidebar.getByText('Presentation',{exact:true}).count(),0);
+  for(const [name,last] of [['Farmer','AI Advisor'],['Farmer Phone','Farmer name'],['Climate Operations','Verification'],['Forecast Lab','Model Lab']]){
+   if(name!=="Farmer")await sidebar.getByText(name,{exact:true}).first().click({timeout:90000});
+   await app.getByText(last,{exact:false}).first().waitFor({state:'attached',timeout:180000});
+   if(name==='Farmer')await app.getByText('Language layer',{exact:true}).first().waitFor({state:'attached',timeout:180000});
+   if(name==='Forecast Lab')await app.getByText('Full daily timeseries (CSV)',{exact:false}).first().waitFor({state:'attached',timeout:180000});
+   await app.waitForFunction(()=>!document.querySelector('[data-testid="stStatusWidgetRunningIcon"]'),null,{timeout:180000});
+   const tabs=app.getByRole('tab');const labels=await tabs.allTextContents();let chartCount=0;console.log(name,labels);
+   for(let i=0;i<labels.length;i++){
+    const t=tabs.nth(i);if(!await t.isVisible())continue;await t.click();
+    const id=await t.getAttribute('aria-controls');
+    const panel=id?app.locator('[id="'+id+'"]'):app.getByRole('tabpanel').filter({visible:true}).first();
+    await panel.waitFor({state:'visible'});
+    await app.waitForFunction(panelId=>{const el=document.getElementById(panelId);return el && (el.innerText.trim().length>10 || el.querySelector('[data-testid="stPlotlyChart"]'));},id,{timeout:60000});
+    for(let pending=0;pending<50;pending++){
+      const skeleton=panel.getByTestId('stSkeleton').first();
+      if(!await skeleton.count())break;
+      await skeleton.scrollIntoViewIfNeeded({timeout:5000}).catch(()=>{});
+      await page.waitForTimeout(300);
+    }
+    const boxes=panel.locator('[data-testid="stPlotlyChart"], [data-testid="stPlotlyChartPendingState"]');
+    if(!await boxes.count())console.log('Panel',labels[i],(await panel.innerText()).slice(0,55),await panel.locator('[data-testid*="lotly"]').count());
+    for(let j=0;j<await boxes.count();j++){
+     const box=boxes.nth(j);await box.scrollIntoViewIfNeeded();const el=box.locator('.js-plotly-plot');
+     await el.waitFor({state:'visible',timeout:45000});assert.ok(await el.evaluate(n=>n.data?.length>0 && !!n._fullLayout),'Missing chart traces');
+     chartCount++;
+    }
+   }
+   if(name==='Farmer Phone'){await app.getByText('Home',{exact:true}).last().click();await app.getByText('WhatsApp',{exact:true}).first().click();}
+   else assert.ok(chartCount>0,'No graphs on '+name);
+   if(name==='Forecast Lab'){
+    await app.getByRole('tab',{name:/Digital Twin/}).click();
+    for(const [label,suffix] of [['Full daily timeseries (CSV)','daily_timeseries.csv'],['Well-network risk table (CSV)','well_risk.csv']]){
+     const pending=page.waitForEvent('download',{timeout:45000});
+     await app.getByText(label,{exact:false}).first().click();const file=await pending;
+     assert.ok(file.suggestedFilename().endsWith(suffix));const data=await fs.readFile(await file.path(),'utf8');
+     const lines=data.trim().split(/\r?\n/);assert.ok(lines.length>2);assert.ok(lines[0].includes(','));
+     if(suffix.startsWith('daily'))assert.ok(lines[0].includes('gw_level_mbgl'));
+     console.log('CSV',file.suggestedFilename(),lines.length-1,lines[0]);
+    }
+   }
+   if(name==='Farmer Phone'){
+    await page.setViewportSize({width:390,height:844});
+    await page.waitForTimeout(700);
+    const phone=app.locator('.dev').first();
+    assert.ok(await phone.isVisible(),'Phone preview visible on mobile');
+    assert.equal(await phone.locator('.wtop .who').innerText(),'AquaCast Kisan');
+    assert.ok((await phone.locator('.msg.in').first().innerText()).includes(facts.scenario_id));
+    assert.equal(await phone.locator('pre,code').count(),0);
+    await phone.screenshot({path:require('path').join(__dirname,'../reports/farmer-phone.png')});
+    await page.setViewportSize({width:1280,height:800});
+   }
+   assert.deepEqual(await app.getByTestId('stException').allTextContents(),[]);console.log('PASS',name,labels,chartCount,'rendered graphs');
+  }
+  await sidebar.getByText('Farmer',{exact:true}).first().click();
+  const priceUpload=app.getByTestId('stFileUploader').filter({hasText:'Optional local market history'}).locator('input[type=file]');
+  await priceUpload.waitFor({state:'attached',timeout:90000});
+  await priceUpload.setInputFiles({name:'test-local-market.csv',mimeType:'text/csv',
+   buffer:Buffer.from('crop,market,date,min_inr_q,modal_inr_q,max_inr_q\ncotton,QA illustrative market,2025-01-02,3000,3500,4000')});
+  await app.getByText(/QA illustrative market; user-supplied modal quotes/).first().waitFor({state:'attached',timeout:60000});
+  assert.deepEqual(await app.getByTestId('stException').allTextContents(),[]);
+  console.log('Uploaded and parsed an illustrative dated cotton quote in a fresh anonymous session.');
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});

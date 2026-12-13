@@ -1,0 +1,75 @@
+Startup: 
+Anonymous AquaCast 3.0 session https://aquacast-rise-full.streamlit.app/
+Public exported ID 230ce6fc1bec expected 230ce6fc1bec has year-one comparison 1
+Applied case and downloaded case finance CSV 230ce6fc1bec
+Downloaded real PDF aquacast-230ce6fc1bec.pdf
+Farmer [
+  'Overview',
+  'Water Intelligence',
+  'Crop Intelligence',
+  'Climate Twin',
+  'Circularity',
+  'Climate Finance',
+  'Impact',
+  'AI Advisor'
+]
+Panel Climate Finance 🏦 Climate financeILLUSTRATIVE — NOT AN OFFER OF CREDIT 0
+Panel AI Advisor 🤖 AI Climate Advisor
+
+Applied plan 230ce6fc1bec · firs 0
+PASS Farmer [
+  'Overview',
+  'Water Intelligence',
+  'Crop Intelligence',
+  'Climate Twin',
+  'Circularity',
+  'Climate Finance',
+  'Impact',
+  'AI Advisor'
+] 10 rendered graphs
+Farmer Phone []
+PASS Farmer Phone [] 0 rendered graphs
+Climate Operations [
+  'Regional Overview',
+  'Water Risk',
+  'Crop Patterns',
+  'Climate Impact',
+  'Interventions',
+  'Finance',
+  'Verification'
+]
+Panel Interventions 🎯 Interventions
+
+District to target
+
+Objective
+
+💰 Max 0
+Panel Verification ✅ Verification
+MRV is where most climate claims collaps 0
+PASS Climate Operations [
+  'Regional Overview',
+  'Water Risk',
+  'Crop Patterns',
+  'Climate Impact',
+  'Interventions',
+  'Finance',
+  'Verification'
+] 7 rendered graphs
+Forecast Lab [
+  '📊 Executive & Farmer',
+  '🗺️ Macro & Spatial',
+  '🧪 Digital Twin & Credit',
+  '🔬 Model Lab',
+  '🏛️ Admin & Finserv'
+]
+CSV sangrur_daily_timeseries.csv 1828 date,doy,month,year,rainfall_mm,rainfall_src,temp_max_c,temp_min_c,temp_src,district,is_rabi,et0_mm,kc_wheat,kc_paddy,etc_wheat_mm,crop_water_demand_mcm,paddy_demand_mcm,total_crop_draft_mcm,canal_supply_mcm,gw_draft_mcm,rain_recharge_mcm,total_recharge_mcm,net_flux_mcm,cumulative_decline_m,gw_level_mbgl,rolling_7d_rainfall,rolling_30d_temp,rolling_14d_demand,rain_anom_30d,stress_index
+CSV sangrur_well_risk.csv 122 GmlID,objectid,station_id,station_code,station_name,station_type,lat,long,telemetry,agency_name,agency_id,state_name,state_code,district,district__code,block,block__code,basin__name,basin_code,sub_basin__name,sub_basin__code,created_date,remarks,remarks1,remarks2,remarks3,station_data_type_new,class,year,param,aquifer_thickness_m,depth_first_aquifer_m,rabi_wheat_mask,soil_texture,soil_depth,soil_slope,soil_productivity,soil_erosion,well_id,station_label,lon,offset_m,offset_source,current_level_mbgl,forecast_level_mbgl,forecast_delta_m,pump_set_depth_mbgl,headroom_m,pump_failure_risk_pct,zone,label
+PASS Forecast Lab [
+  '📊 Executive & Farmer',
+  '🗺️ Macro & Spatial',
+  '🧪 Digital Twin & Credit',
+  '🔬 Model Lab',
+  '🏛️ Admin & Finserv'
+] 14 rendered graphs
+Uploaded and parsed an illustrative dated cotton quote in a fresh anonymous session.
