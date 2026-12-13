@@ -1,4 +1,5 @@
-2026-12-13 14:51:27.658 WARNING streamlit.runtime.caching.cache_data_api: No runtime found, using MemoryCacheStorageManager
+2026-12-13 16:26:30.916 WARNING streamlit.runtime.caching.cache_data_api: No runtime found, using MemoryCacheStorageManager
+test_archived_attribution_matches_checkpoint_and_data (test_finals.Finals.test_archived_attribution_matches_checkpoint_and_data) ... ok
 test_blocked_retain_remains_comparison (test_finals.Finals.test_blocked_retain_remains_comparison) ... ok
 test_cotton_gate_and_phased_limits (test_finals.Finals.test_cotton_gate_and_phased_limits) ... ok
 test_existing_debt_actual_due_month (test_finals.Finals.test_existing_debt_actual_due_month) ... ok
@@ -34,6 +35,6 @@ test_weather_soil_and_price (test_v3.Release3.test_weather_soil_and_price) ... o
 test_weather_stage_and_season (test_v3.Release3.test_weather_stage_and_season) ... ok
 
 ----------------------------------------------------------------------
-Ran 33 tests in 67.777s
+Ran 34 tests in 23.855s
 
 OK

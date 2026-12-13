@@ -330,6 +330,8 @@ def render_action_plan(default):
         saved["export"]=data
     if saved and saved.get("export"):
         data=saved["export"];plan_id=data["id"];finance=data["finance"]
+    case_ref=data["baseline"].get("field_record",{}).get("case_id") or "Illustrative or undocumented"
+    st.caption(f"Export case {case_ref} · {plan_id} · engine {VERSION}")
     from .case_report import case_html
     st.download_button("Case study · print or save (Hindi / Punjabi supported)",case_html(data),f"aquacast-{plan_id}-case.html","text/html",on_click="ignore")
     ledger_rows=[dict(id=plan_id,version=VERSION,scenario=case,month=idx+1,net_INR=flow,closing_INR=(row["monthly_balance"][idx] if row["monthly_balance"] else None)) for case,row in finance["monthly_cases"].items() for idx,flow in enumerate(row["monthly_flow"])]
