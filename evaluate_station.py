@@ -33,7 +33,7 @@ def ingest(folder):
         df=pd.concat(frames,ignore_index=True).rename(columns={"Station":"station"})
         sources[kind]=dict(url=meta["url"],sha256=digest,rows_three_districts=len(df),last_timestamp=str(df.timestamp.max()),datum_populated=int(df.RL_MSL.notna().sum()))
         if kind=="manual_prior":
-            df.to_csv(MANUAL,index=False)
+            df.to_csv(MANUAL,index=False,lineterminator="\n")
         if kind!="telemetry":
             continue
         df=df.dropna(subset=["station","timestamp","level_m"])
@@ -45,7 +45,7 @@ def ingest(folder):
         df=df[~varying].copy()
         df["date"]=df.timestamp.dt.strftime("%Y-%m-%d")
         daily=df.groupby(gr+["date"]).level_m.agg(["median","count"]).reset_index()
-        daily[daily["count"]>=2].to_csv(DAILY,index=False,float_format="%.6f")
+        daily[daily["count"]>=2].to_csv(DAILY,index=False,float_format="%.6f",lineterminator="\n")
     META.write_text(json.dumps(sources,indent=2))
 
 def held_station(name):

@@ -1,12 +1,15 @@
 Startup: 
-Anonymous AquaCast 3.1 session https://aquacast-rise-full.streamlit.app/
-Public exported ID 0101322d8755 expected 0101322d8755 has year-one comparison 1
-Applied case and downloaded case finance CSV 0101322d8755
+Requested free-tier wake
+Startup: Hmm... looks like it's taking longer than normal.
+Check back in a minute or two!
+Anonymous AquaCast 3.2 session https://aquacast-rise-full.streamlit.app/
+Public exported ID 7430f71c9375 expected 7430f71c9375 has year-one comparison 1
+Applied case and downloaded case finance CSV 7430f71c9375
 Monthly export: 180 rows, three scenarios, applied ID matched.
 Standalone field case downloaded with applied ID and missing-feedback label.
 Downloaded scenario JSON with matching cash and ID.
-PDF transfer aquacast-0101322d8755.pdf null
-Downloaded real PDF aquacast-0101322d8755.pdf
+PDF transfer aquacast-7430f71c9375.pdf null
+Downloaded real PDF aquacast-7430f71c9375.pdf
 Farmer [
   'Overview',
   'Water Intelligence',
@@ -20,7 +23,7 @@ Farmer [
 Panel Climate Finance 🏦 Climate financeILLUSTRATIVE — NOT AN OFFER OF CREDIT 0
 Panel AI Advisor 🤖 AI Climate Advisor
 
-Applied plan 0101322d8755 · firs 0
+Applied plan 7430f71c9375 · firs 0
 PASS Farmer [
   'Overview',
   'Water Intelligence',
@@ -67,6 +70,11 @@ Forecast Lab [
   '🔬 Model Lab',
   '🏛️ Admin & Finserv'
 ]
+Checked lender subtab 🗺️ Network map
+Checked lender subtab 💼 Portfolio at risk
+Checked lender subtab ⚡ Power-supply optimiser
+Checked lender subtab 🏆 Competitive benchmark
+Verified dated station reading beside the historical district forecast.
 CSV sangrur_daily_timeseries.csv 1828 date,doy,month,year,rainfall_mm,rainfall_src,temp_max_c,temp_min_c,temp_src,district,is_rabi,et0_mm,kc_wheat,kc_paddy,etc_wheat_mm,crop_water_demand_mcm,paddy_demand_mcm,total_crop_draft_mcm,canal_supply_mcm,gw_draft_mcm,rain_recharge_mcm,total_recharge_mcm,net_flux_mcm,cumulative_decline_m,gw_level_mbgl,rolling_7d_rainfall,rolling_30d_temp,rolling_14d_demand,rain_anom_30d,stress_index
 CSV sangrur_well_risk.csv 122 GmlID,objectid,station_id,station_code,station_name,station_type,lat,long,telemetry,agency_name,agency_id,state_name,state_code,district,district__code,block,block__code,basin__name,basin_code,sub_basin__name,sub_basin__code,created_date,remarks,remarks1,remarks2,remarks3,station_data_type_new,class,year,param,aquifer_thickness_m,depth_first_aquifer_m,rabi_wheat_mask,soil_texture,soil_depth,soil_slope,soil_productivity,soil_erosion,well_id,station_label,lon,offset_m,offset_source,current_level_mbgl,forecast_level_mbgl,forecast_delta_m,pump_set_depth_mbgl,headroom_m,pump_failure_risk_pct,zone,label
 PASS Forecast Lab [
@@ -77,3 +85,4 @@ PASS Forecast Lab [
   '🏛️ Admin & Finserv'
 ] 14 rendered graphs
 Uploaded and parsed an illustrative dated cotton quote in a fresh anonymous session.
+Reopened synthetic field profile through the UI, recalculated and exported its distinct ID.
