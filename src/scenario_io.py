@@ -16,8 +16,8 @@ def restore(payload):
         raise ValueError("Maximum scenario size is 2 MB.")
     try:
         doc=json.loads(payload)
-        if doc["version"] not in (VERSION,"3.0.0"):
-            raise ValueError("Choose an AquaCast 3.0 or 3.1 scenario export.")
+        if doc["version"] not in (VERSION,"3.1.0","3.0.0"):
+            raise ValueError("Choose an AquaCast 3.0, 3.1 or 3.2 scenario export.")
         farm=doc["baseline"]
         if set(farm)-{f.name for f in fields(FarmScenario)} or not isinstance(farm["allocation"],dict):
             raise ValueError("Unrecognized farm inputs.")

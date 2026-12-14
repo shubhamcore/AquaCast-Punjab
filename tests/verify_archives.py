@@ -8,7 +8,9 @@ import subprocess
 import sys
 import tempfile
 import time
-from urllib.request import urlopen
+from urllib.request import build_opener, ProxyHandler
+from http.client import HTTPException
+from random import SystemRandom
 from zipfile import ZipFile
 
 def main(source,windows):
@@ -17,7 +19,7 @@ def main(source,windows):
             print(p.name,p.stat().st_size,"bytes",file_digest(f,"sha256").hexdigest(),flush=True)
     with ZipFile(source) as s, ZipFile(windows) as w:
         manifest=json.loads(s.read("reports/release_manifest.json"))
-        assert manifest["version"]=="3.1.0"
+        assert manifest["version"]=="3.2.0"
         assert set(s.namelist())==set(manifest["files"])|{"reports/release_manifest.json"}
         for name in s.namelist():
             data=s.read(name)
@@ -40,18 +42,24 @@ def main(source,windows):
                 return r.stdout.decode("utf8","replace")
             print(run(["health_check.py"]).strip(),flush=True)
             print(run(["-m","unittest","discover","-s","tests"])[-140:].strip(),flush=True)
-            with socket.socket() as sock:
-                sock.bind(("127.0.0.1",0))
-                port=sock.getsockname()[1]
+            # Use a free non-ephemeral port so a Windows client cannot self-connect
+            # to its own dynamic source port while the server is still starting.
+            for port in SystemRandom().sample(range(19000,30000),100):
+                with socket.socket() as sock:
+                    try:sock.bind(("127.0.0.1",port))
+                    except OSError:continue
+                    break
+            else:raise RuntimeError("No available local verification port")
+            local_http=build_opener(ProxyHandler({}))
             with (stage/"server.log").open("wb") as log:
                 proc=subprocess.Popen([str(exe),"-B","tests/serve_offline.py","run","app.py","--server.address","127.0.0.1","--server.port",str(port),"--server.headless","true"],cwd=stage,stdout=log,stderr=log,creationflags=flags)
                 try:
                     for _ in range(90):
                         if proc.poll() is not None:raise RuntimeError("Packaged server exited early")
                         try:
-                            with urlopen(f"http://127.0.0.1:{port}/_stcore/health",timeout=2) as response:
+                            with local_http.open(f"http://127.0.0.1:{port}/_stcore/health",timeout=2) as response:
                                 if response.read().strip()==b"ok":break
-                        except OSError:pass
+                        except (HTTPException,OSError):pass
                         time.sleep(1)
                     else:raise RuntimeError("Packaged server health response timed out")
                     if os.environ.get("AQUACAST_BROWSER_CHECK")=="1":

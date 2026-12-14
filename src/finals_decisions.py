@@ -10,21 +10,23 @@ def benchmark(base,terms):
     money=cashflow(base,base,outcome,outcome,terms)
     from .adaptive import issue_forecast
     from .pump_limits import pump_limit
-    try:outlook=issue_forecast(base.district)[-1]
+    try:outlook=issue_forecast(base.district)
     except (OSError,ValueError,KeyError):outlook=None
-    limit=pump_limit(outlook,outcome.gw_draft_m3,depth=terms.pump_depth,intake=terms.intake,flow=terms.flow,hours=terms.hours)
-    within=limit.cap_m3 is None or outcome.gw_draft_m3<=limit.cap_m3+1e-6
-    if terms.flow is not None and terms.hours is not None:within=within and all(v["pumping_m3"]<=terms.flow*terms.hours+1e-6 for v in money["monthly_cases"].values())
-    money.update(forecast=outlook,pumping_cap_m3=limit.cap_m3,pumping_reason=limit.reason,feasible=bool(money["feasible"] and within))
+    from .pump_limits import farm_limit
+    limit, outlook = farm_limit(outlook, outcome.gw_draft_m3, terms)
+    from .pump_limits import enforce_water
+    enforce_water(money, limit, outlook)
     return base,outcome,money,0
 
 def frontier(records):
     frame=pd.DataFrame(records)
     if frame.empty:return frame
     # Two objectives, maximize first-year cash and minimize pumping. Keep all ties.
-    ranks=frame.groupby("pumping_m3").first_year.max().sort_index()
+    eligible=frame[frame["feasible"].fillna(True).astype(bool)] if "feasible" in frame else frame
+    ranks=eligible.groupby("pumping_m3").first_year.max().sort_index()
     prior=ranks.cummax().shift(fill_value=float("-inf"))
     frame["pareto"]=(frame.first_year==frame.pumping_m3.map(ranks))&(frame.first_year>frame.pumping_m3.map(prior))
+    frame["pareto"]=frame["pareto"] & frame.index.isin(eligible.index)
     return frame
 
 def break_even(base,plan,finance,terms):
@@ -47,3 +49,27 @@ def break_even(base,plan,finance,terms):
                 assumed_t_ha=round(tonnes/a,3),break_even_t_ha=round(max(0,(revenue+gap)/(unit*a)),3)))
     return result
 
+
+def paired_sensitivity(base, plan, terms):
+    """Both rotations face the same shock. The cost overrun applies on newly switched hectares."""
+    from dataclasses import replace
+    baseline_out, proposed = evaluate(base), evaluate(plan)
+    rows=[]
+    trials=[
+        ("Normal",terms,"Normal"),
+        ("Crop price -5%",replace(terms,yield_shock_pct=0,price_shock_pct=5,input_shock_pct=0),"Moderate"),
+        ("Yield -5%",replace(terms,yield_shock_pct=5,price_shock_pct=0,input_shock_pct=0),"Moderate"),
+        ("Cultivation cost +10%",replace(terms,yield_shock_pct=0,price_shock_pct=0,input_shock_pct=10),"Moderate"),
+        ("Receipts one month later",replace(terms,sale_delay=min(12,terms.sale_delay+1)),"Normal"),
+        ("Switching cost +20%",replace(terms,switching_per_ha=terms.switching_per_ha*1.2),"Normal"),
+        ("Severe combined downside",terms,"Severe")]
+    for label,inputs,which in trials:
+        sel=cashflow(base,plan,baseline_out,proposed,inputs)
+        ref=cashflow(base,base,baseline_out,baseline_out,inputs)
+        a,b=sel["monthly_cases"][which],ref["monthly_cases"][which]
+        delta=a["first_year_cash"]-b["first_year_cash"]
+        rows.append(dict(case=label,plan_year1_INR=round(a["first_year_cash"],2),retain_year1_INR=round(b["first_year_cash"],2),
+                         difference_INR=round(delta,2),parity_support_INR=round(max(0,-delta),2),
+                         full_term_opening_INR=round(a["required_opening_cash"],2),new_EMI_INR=round(sel["emi"],2),
+                         meets_EMI_limit=sel["emi"]<=inputs.monthly_limit+1e-6))
+    return rows

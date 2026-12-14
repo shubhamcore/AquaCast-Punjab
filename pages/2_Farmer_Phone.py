@@ -306,6 +306,10 @@ with st.spinner("Computing advisory…"):
                               rate_pct=applied["terms"]["annual_rate"],emi_inr=fin["emi"],own_contribution_inr=fin["down"])
         first,annual = {"en":("First year","Annual after debt"),"hi":("पहला साल","कर्ज के बाद सालाना"),"pa":("ਪਹਿਲਾ ਸਾਲ","ਕਰਜ਼ੇ ਤੋਂ ਬਾਅਦ ਸਾਲਾਨਾ")}[lang]
         suffix = f"\n{applied['id']} · {first} ₹{fin['first_year_cash']:,.0f} · {annual} ₹{fin['annual_cash']:,.0f} · EMI ₹{fin['emi']:,.0f}/mo"
+        drought={"en":"Severe drought pumping","hi":"गंभीर सूखे में पम्पिंग","pa":"ਗੰਭੀਰ ਸੋਕੇ ਵਿੱਚ ਪੰਪਿੰਗ"}[lang]
+        ceiling={"en":"cap","hi":"सीमा","pa":"ਸੀਮਾ"}[lang]
+        suffix+=f"\n{drought}: {fin['monthly_cases']['Severe']['pumping_m3']:,.0f} m³"
+        if fin["pumping_cap_m3"] is not None:suffix+=f" · {ceiling}: {fin['pumping_cap_m3']:,.0f} m³"
     else:
         pkg = build_package(base,proposed)
     msg = _message(farmer, base, proposed, lang) + suffix

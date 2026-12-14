@@ -113,7 +113,7 @@ def issue_forecast(district, mode="Adaptive", field_screen=True):
         out.append(dict(horizon=h, model=model, point=point, radius=radius,pooled_radius=diagnostic["radius_m"],
                         coverage=coverage,field_coverage=field_coverage,field_stress_m=stress, rmse=diagnostic["rmse_m"],
                         reference=str(frame.date.iloc[-1].date()), current=float(frame[TARGET].iloc[-1]),
-                        data_version=report["dataset_sha256"][:12], version="3.1",
+                        data_version=report["dataset_sha256"][:12], version="3.2",
                         generated=datetime.now(timezone.utc).isoformat(timespec="seconds")))
     return out
 

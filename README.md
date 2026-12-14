@@ -1,4 +1,4 @@
-# AquaCast Punjab 3.1
+# AquaCast Punjab 3.2
 
 A four-screen farm decision prototype for Sangrur, Ludhiana and Moga. The core runs locally with the included trained models and data. Farmer compares real calculated options; Farmer Phone carries the applied case; Climate Operations explores regional scenarios; Forecast Lab exposes district forecasts and their evaluation.
 

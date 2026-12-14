@@ -148,6 +148,15 @@ CSS = f"""
       white-space: normal !important; line-height: 1.45; }}
   div[data-testid="stMetricValue"] {{ font-size: 24px; }}
   .ac-muted {{ color: {MUTED}; font-size: 12.5px; }}
+    :focus-visible {{ outline: 3px solid #08694f; outline-offset: 3px; }}
+    @media (max-width: 600px) {{
+        div[data-testid="stMainBlockContainer"] {{ padding-left: 1rem; padding-right: 1rem; }}
+        div[data-testid="stMetricValue"] {{ font-size: 21px; }}
+        div[data-testid="stCaptionContainer"] {{ overflow-wrap: anywhere; }}
+    }}
+    @media (prefers-reduced-motion: reduce) {{
+        *, *::before, *::after {{ scroll-behavior: auto !important; animation-duration: 0.01ms !important; }}
+    }}
 </style>
 """
 

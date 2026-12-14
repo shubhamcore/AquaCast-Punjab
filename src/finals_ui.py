@@ -24,10 +24,15 @@ def inputs():
         assessment=st.text_area("Adviser assessment of soil/drainage, variety, sowing window, pests, labour, equipment and rotation",max_chars=800)
         adate=st.date_input("Assessment date",value=None,max_value=date.today())
         reviewed=st.checkbox("Adviser has confirmed suitability for expanding seed cotton on this plot")
-        buyer=st.text_input("Buyer reference and seed cotton grade / delivery terms",max_chars=160)
+        buyer=st.text_input("Buyer reference, crop grade and delivery terms",max_chars=160)
+        local=st.data_editor(pd.DataFrame(columns=["crop","status"]),key="crop_limits",num_rows="dynamic",column_config={
+            "crop":st.column_config.SelectboxColumn("Crop",options=["paddy","maize","cotton","wheat","oilseeds","pulses"],required=True),
+            "status":st.column_config.SelectboxColumn("Local assessment",options=["Unsuitable","No buyer","Trial only","Reviewed and market checked"],required=True)})
+        st.caption("Unsuitable or no buyer blocks new acreage. Trial only limits expansion to 25% of the farm per crop. Confirm variety, planting and harvest dates, labour, water and sale terms on this plot.")
         qdate=st.date_input("Buyer quote date",value=None,max_value=date.today())
         price=st.number_input("Dated seed cotton farm-gate quote, after transport (INR/quintal)",min_value=0.01,max_value=100000.0,value=None)
-    record=dict(confirmed_inputs=confirmed,debt_payments=debt.dropna(how="all").to_dict("records"),case_id=case_id,input_source=source,intended=intended,feedback=feedback,adviser=assessment,
+    limits=local.dropna(how="all").to_dict("records")
+    record=dict(crop_evidence=limits,confirmed_inputs=confirmed,debt_payments=debt.dropna(how="all").to_dict("records"),case_id=case_id,input_source=source,intended=intended,feedback=feedback,adviser=assessment,
             buyer=buyer,review=reviewed,adviser_date=str(adate) if adate else None,quote_date=str(qdate) if qdate else None,
             quote_inr_q=price,costs=expenses.dropna(how="all").to_dict("records"),receipts=receipts.dropna(how="all").to_dict("records"))
     if not any(record.values()):return {}
@@ -36,10 +41,12 @@ def inputs():
 def monthly(fin,terms):
     cases=fin["monthly_cases"]
     st.caption("June–May, across the full term. Moderate applies the entered price, yield and input shocks with at least a 10% rainfall deficit. Severe doubles shocks with floors of 15% yield, 15% price and 10% input costs, plus a 40% rainfall deficit. Dry weather changes irrigation and any entered incremental pumping cost.")
-    summary=[{"Scenario":name,"Year one net (INR)":round(v["first_year_cash"]),"Season 1 opening incl. reserve (INR)":round(v["seasonal_opening_cash"]),"Full term opening incl. reserve (INR)":round(v["required_opening_cash"]),
+    summary=[{"Scenario":name,"Pumping (m³)":round(v["pumping_m3"]),"Cap (m³)":v["pumping_cap_m3"],"Over cap (m³)":round(v["excess_m3"]),"Water check":"Pass" if v["water_feasible"] else "Over limit","Year one net (INR)":round(v["first_year_cash"]),"Season 1 opening incl. reserve (INR)":round(v["seasonal_opening_cash"]),"Full term opening incl. reserve (INR)":round(v["required_opening_cash"]),
               "Lowest cash balance (INR)":round(v["minimum_balance"]) if v["minimum_balance"] is not None else None,
               "Annual cash after debt (INR)":round(v["annual_after_debt"])} for name,v in cases.items()]
     st.dataframe(pd.DataFrame(summary),hide_index=True)
+    if fin.get("breached_scenarios"):
+        st.error("Annual pumping cap exceeded in " + ", ".join(fin["breached_scenarios"]) + ". This rotation cannot be applied under these limits.")
     if cases["Severe"]["first_year_cash"]<0:st.warning("The severe case loses cash in year one. Review the full-term reserve and consider a smaller transition or deferral.")
     actual=terms.starting_cash is not None
     chart=pd.DataFrame({n:(c["monthly_balance"] if actual else pd.Series(c["monthly_flow"]).cumsum()) for n,c in cases.items()})
@@ -56,14 +63,14 @@ def comparison(options,base,terms,records):
         entry=retain if label=="Retain current rotation" else options.get(label)
         if entry:
             _,o,f,_=entry
-            table.append({"Priority / choice":label,"Draft m³/yr":round(o.gw_draft_m3),"Annual cash INR":round(f["annual_cash"]),"Year one INR":round(f["first_year_cash"]),"Incremental NPV INR":round(f["npv"]),"Severe opening cash needed INR":round(f["monthly_cases"]["Severe"]["required_opening_cash"])})
+            table.append({"Priority / choice":label,"Model checks":"Pass" if f["feasible"] else "Fails limits","Draft m³/yr":round(o.gw_draft_m3),"Annual cash INR":round(f["annual_cash"]),"Year one INR":round(f["first_year_cash"]),"Incremental NPV INR":round(f["npv"]),"Severe opening cash needed INR":round(f["monthly_cases"]["Severe"]["required_opening_cash"])})
     st.markdown("#### What the farm can gain or give up")
     st.dataframe(pd.DataFrame(table),hide_index=True)
-    st.caption("Retain is the financial reference. Maximum Income ranks annual after-debt cash. Maximum Water Saving ranks pumping. Financially Safest minimizes severe working capital among eligible candidates. Phased changes at most 30% of any season. Balanced weighs cash, pumping and emissions.")
+    st.caption("Retain is the financial reference. Maximum Income ranks annual after-debt cash. Maximum Water Saving ranks pumping. Financially Safest minimizes severe working capital among candidates that pass all three drought caps and the other model limits. Phased changes at most 30% of any season. Balanced weighs cash, pumping and emissions.")
     with st.expander("Every feasible candidate and the cash–water Pareto frontier"):
         _,bo,bf,_=retain
-        frame=frontier(records+[dict(rotation=base.allocation,irrigation=base.irrigation,residue=base.residue,pumping_m3=bo.gw_draft_m3,annual_cash=bf["annual_cash"],first_year=bf["first_year_cash"],npv=0,severe_working_capital=bf["monthly_cases"]["Severe"]["required_opening_cash"],reference=True)])
-        st.caption("A Pareto point has no alternative with at least as much first-year cash and at most as much pumping, with a strict improvement in one. The current rotation is included for comparison even when the reserve is unmet.")
+        frame=frontier(records+[dict(rotation=base.allocation,irrigation=base.irrigation,residue=base.residue,pumping_m3=bo.gw_draft_m3,annual_cash=bf["annual_cash"],first_year=bf["first_year_cash"],npv=0,feasible=bf["feasible"],severe_pumping_m3=bf["monthly_cases"]["Severe"]["pumping_m3"],pumping_cap_m3=bf["pumping_cap_m3"],water_feasible=bf["water_feasible"],severe_working_capital=bf["monthly_cases"]["Severe"]["required_opening_cash"],reference=True)])
+        st.caption("A Pareto point has no alternative with at least as much first-year cash and at most as much pumping, with a strict improvement in one. The current rotation is included for comparison and excluded from the frontier whenever it fails a limit.")
         st.dataframe(frame.loc[frame.pareto].drop(columns="reference"),hide_index=True)
         st.download_button("All candidate comparisons (CSV)",frame.to_csv(index=False),"aquacast-candidates.csv","text/csv",on_click="ignore")
     return retain

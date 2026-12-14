@@ -1,8 +1,8 @@
 {
-  "version": "3.1.0",
-  "generated": "2026-12-13T10:51:02.820815+00:00",
+  "version": "3.2.0",
+  "generated": "2026-12-14T22:03:14.675871+00:00",
   "case": "Illustrative Sangrur 2 ha cash-only demo",
-  "scenario_id": "0101322d8755",
+  "scenario_id": "7430f71c9375",
   "baseline": {
     "name": "Current farm",
     "district": "Sangrur",
@@ -76,7 +76,7 @@
     "hours": null
   },
   "searched": 8404,
-  "feasible": 99,
+  "feasible": 72,
   "before": {
     "pumping_m3": 18000.0,
     "annual_income_inr": 130965.65,
@@ -192,7 +192,10 @@
         ],
         "weather": "normal",
         "pumping_m3": 12770.0,
-        "weather_cost": 0.0
+        "weather_cost": 0.0,
+        "pumping_cap_m3": 18000.0,
+        "excess_m3": 0.0,
+        "water_feasible": true
       },
       "Moderate": {
         "first_year_cash": 82809.13597499995,
@@ -278,7 +281,10 @@
         ],
         "weather": "-10%",
         "pumping_m3": 13318.892000000002,
-        "weather_cost": 0.0
+        "weather_cost": 0.0,
+        "pumping_cap_m3": 18000.0,
+        "excess_m3": 0.0,
+        "water_feasible": true
       },
       "Severe": {
         "first_year_cash": -42237.19957750005,
@@ -364,7 +370,10 @@
         ],
         "weather": "-40%",
         "pumping_m3": 14965.568,
-        "weather_cost": 0.0
+        "weather_cost": 0.0,
+        "pumping_cap_m3": 18000.0,
+        "excess_m3": 0.0,
+        "water_feasible": true
       }
     },
     "break_even_npv_grant": 0,
@@ -472,7 +481,9 @@
       "current": 33.731,
       "data_version": "e5c4d1b15fbf",
       "version": "3.1",
-      "generated": "2026-12-13T10:51:01+00:00"
-    }
+      "generated": "2026-12-14T22:03:13+00:00"
+    },
+    "water_feasible": true,
+    "breached_scenarios": []
   }
 }

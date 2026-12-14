@@ -1,4 +1,30 @@
-# Scientific validation · AquaCast 3.1
+# Groundwater validation · Finals 3.2
+
+## Measured station study, 15 December 2026
+
+The separate Punjab departmental archive yielded 183,526 six-hourly source records for the three districts. After duplicate and coordinate checks and a minimum of two distinct timestamps per station-day, the release contains 46,727 daily medians from 158 monitoring stations. Data acquisition reaches 13 December 2026. A station median is a measurement on that sensor’s recorded scale. Local pumping can affect it. Use data/station_daily.csv and reports/station_sources.json to reproduce the study.
+
+**Datum and sign.** CGWB reports Punjab manual water depths in metres below local ground level. A larger positive depth is deeper water. The separate Punjab telemetry resource specifies metres and leaves the reduced-level-to-MSL field empty for every one of the 183,526 pilot-district rows. Both positive and negative native readings occur. Neither a universal sign nor a surveyed sensor-to-ground offset is documented. The public CGWB manual archive contains 602 pilot-district rows, 599 numeric readings, from 179 named wells through January 2024. The 2026 manual resource had zero pilot rows; there are no exact station-name matches or common dates to tie these manual readings to 2026 sensors. No absolute farm depth or elevation is inferred. Field readings and intake depths must use the same local ground reference. [CGWB statement on Punjab](https://sansad.in/getFile/annex/270/AU1848_5IF0GZ.pdf?source=pqars) · [NWIC state telemetry](https://nwdp.nwic.gov.in/en/dataset/ground-water-level-telemetry-hourly-punjab-ground-water-department)
+
+**Protocol.** The point baseline holds the most recent station daily median constant. The magnitude of a same-station change is invariant to a constant offset and a reversal of sign. Origins are spaced 14 days apart from 1 January, with exact 30-, 60- and 90-day matches. A fixed hash assigns about one-quarter of station names to holdout. The remaining sites supply calibration residuals only where the target predates September. Held-out origins begin in September; their observations never determine the radius. The district/horizon radius is the order statistic at ceil(0.90 × (n+1)) of earlier absolute changes. The study includes 176 later station/horizon comparisons. A pair is not an independent farm or a prospective trial. No interval width was chosen from test coverage.
+
+| District | days | Calibration pairs | Test pairs / sites | Coverage | Full width m | RMSE m | Interval score m |
+|---|---|---|---|---|---|---|---|
+| Sangrur | 30 | 575 | 45 / 11 | 95.6% | 2.22 | 0.52 | 2.80 |
+| Ludhiana | 30 | 635 | 23 / 7 | 78.3% | 1.73 | 14.52 | 63.21 |
+| Moga | 30 | 395 | 28 / 6 | 96.4% | 2.75 | 0.45 | 2.77 |
+| Sangrur | 60 | 501 | 29 / 10 | 96.6% | 3.98 | 0.84 | 4.38 |
+| Ludhiana | 60 | 521 | 16 / 6 | 81.2% | 3.27 | 1.21 | 5.50 |
+| Moga | 60 | 342 | 16 / 6 | 100.0% | 5.15 | 0.70 | 5.15 |
+| Sangrur | 90 | 407 | 8 / 8 | 100.0% | 5.52 | 0.79 | 5.52 |
+| Ludhiana | 90 | 441 | 6 / 6 | 100.0% | 4.31 | 1.05 | 4.31 |
+| Moga | 90 | 279 | 5 / 5 | 100.0% | 6.83 | 0.62 | 6.83 |
+
+**Interpretation.** Sangrur 30-day coverage was 43/45 on 11 held-out stations. Ludhiana 30-day coverage was 18/23 and its 14.52 m persistence RMSE reflects a large excursion. Source anomalies remain in the test. All 90-day cells have eight or fewer test pairs. A few broad bands covering every case do not establish reliable 90% coverage. Nearby stations and overlapping dates share shocks. The interface withholds a current band for weak coverage, small validation samples or a reading over seven days old. These display thresholds are engineering rules. The station estimate has no demonstrated advantage over persistence because it is persistence. It is not evidence of improved district LSTM accuracy.
+
+**Forecast clocks.** District replay is frozen on 2 October 2026. The 30- and 60-day targets elapsed on 1 November and 1 December; the 90-day target is 31 December and still originates in October. The station outlook uses a separate dated public sensor reading and native scale. Weather refresh changes atmospheric assumptions only. Raw-source highlights, hashes and retrieval URLs are in station_sources.json. To reproduce from the bundled daily data run python evaluate_station.py. To rebuild daily medians supply a directory containing telemetry, manual_prior and manual_latest CSVs and the matching NWIC resource JSON metadata under those base names.
+
+## Archived 3.1 evaluation
 
 **Decision boundary.** AquaCast can compare plausible farming plans. It cannot forecast the safe yield of a particular borewell. A farm-specific decision needs measured intake, groundwater depth, discharge, available pumping hours, recent operating drawdown and an adviser.
 

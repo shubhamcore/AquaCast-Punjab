@@ -58,11 +58,11 @@ Use the first three minutes above. For minute four, compare the adaptive 30/60/9
 39. **What is the best first field test?** Record a dated farmer decision, check it with an adviser, then verify what happened.
 40. **What would make it production-ready?** Held-out measured validation, verified local data and a supervised field pilot.
 41. **Which provider runs for Sangrur at 90 days?** The chronological research LSTM won the earlier validation comparison for the latest configuration.
-42. **How many actual well readings did you find?** The original manual inventory had 31 readings in 10 wells. A separate archive adds 160 matched station/horizon comparisons at 88 wells, using 1,093 underlying timestamp rows.
-43. **Is interval coverage a point accuracy score?** Coverage measures the fraction inside an interval. Compare width and RMSE separately. The original Sangrur 30-day band covered 4 of 34 wells and the new district band covered none.
+42. **How many actual well readings did you find?** The original manual inventory had 31 readings in 10 wells. The frozen October district check adds 160 matched station/horizon comparisons at 88 wells, using 1,093 underlying timestamp rows. The new station-baseline study covers 158 stations and 176 held-out station/horizon pairs.
+43. **Is interval coverage a point accuracy score?** Coverage measures the fraction inside an interval. Compare width and RMSE separately. The original Sangrur 30-day band covered 4 of 34 wells and the seasonal district band covered none. Separate station persistence in Sangrur covered 43/45 later pairs at a 2.22 m width.
 44. **Where did calibration fall short?** Seasonal calibration reduced mean width from 0.497 to 0.463 m across 18 historical cells. Twelve still covered every target, and all six station comparisons had worse coverage after narrowing.
 45. **Why does the model choice change?** Ranking uses earlier district- and horizon-specific error. Seasonal change can outperform an LSTM.
-46. **What physically caps pumping?** Measured discharge times available hours, with a more conservative guardrail for a stressed intake or stale signal.
+46. **What physically caps pumping?** Measured discharge times available hours, with a more conservative guardrail for a stressed intake or stale signal. The 18,000 m³ cap applies to normal, moderate and severe drought. Retain fails the latter two.
 47. **Can higher profit conceal a shortfall?** Yes. Enter opening cash and reserve to check monthly balances before harvest.
 48. **Does the balanced option maximize profit?** It weighs after-debt cash 45%, water 35% and climate emissions 20% after feasibility filters.
 49. **What if the farmer wants income first?** Choose Maximum Income and compare the change in withdrawals and affordability against Balanced Sustainability.
@@ -80,7 +80,7 @@ Use the first three minutes above. For minute four, compare the adaptive 30/60/9
 | 0:00–0:25 | Load demo for Sangrur, 2 ha | “Can this grower cut pumping and still afford the change?” The grower is illustrative. |
 | 0:25–0:50 | Show the dated 90-day provider and reference | Reconstructed district skill and measured well coverage answer different questions. |
 | 0:50–1:25 | Compare Balanced Sustainability with Maximum Income | Balanced cuts modelled pumping from 18,000 to 12,770 m³/year. The table lets the grower choose a different priority. |
-| 1:25–1:55 | Read first-year cash and the switching cost | Annual cash is about INR 141,102. After INR 10,000 transition cost, year one gives INR 131,102 against INR 130,966 for keeping the current rotation. Show the severe year-one loss of INR 42,237. |
+| 1:25–1:55 | Read first-year cash and the switching cost | Annual cash is about INR 141,102. After INR 10,000 transition cost, year one gives INR 131,102 against INR 130,966 for keeping the current rotation. Show the severe year-one loss of INR 42,237 and the one-month delay that reverses the relative advantage by moving receipts out of year one. |
 | 1:55–2:30 | Apply plan, open Punjabi Phone and compare ID | Point to the same year-one cash and EMI. Use the preview offline. |
 | 2:30–3:00 | Open the PDF and close on field evidence | “I would ask a local buyer for a quote and verify the intended action with the farmer and adviser.” |
 

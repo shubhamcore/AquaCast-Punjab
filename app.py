@@ -78,8 +78,8 @@ with st.sidebar:
         f'FORECAST · SIMULATE · OPTIMIZE · FINANCE · VERIFY</div>',
         unsafe_allow_html=True)
 
-    st.caption("AquaCast 3.1 · Punjab farm decision support")
-    st.caption("Finals release · Monthly stress tests and field case reports")
+    st.caption("AquaCast 3.2 · Punjab farm decision support")
+    st.caption("Finals release · Drought caps and measured station checks")
 
 destination = st.navigation(list(pages.values()), position="sidebar", expanded=True)
 with st.sidebar:

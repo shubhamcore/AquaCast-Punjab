@@ -14,7 +14,7 @@ def verify_shares(a):
 
 TEXT=("case_id","input_source","adviser","buyer","intended","feedback")
 def clean(record):
-    if not isinstance(record,dict) or set(record)-set(TEXT)-{"cycle_start","adviser_date","quote_date","quote_inr_q","costs","receipts","review","assessment_date","confirmed_inputs","debt_payments"}:
+    if not isinstance(record,dict) or set(record)-set(TEXT)-{"cycle_start","adviser_date","quote_date","quote_inr_q","costs","receipts","review","assessment_date","confirmed_inputs","debt_payments","crop_evidence"}:
         raise ValueError("Unknown field in farm record.")
     out={}
     for key in TEXT:
@@ -43,6 +43,24 @@ def clean(record):
         if record["review"] is not True or not out.get("adviser") or not out.get("adviser_date"):
             raise ValueError("Cotton suitability needs a dated adviser assessment.")
         out["review"]=True
+    facts=record.get("crop_evidence",{})
+    if isinstance(facts,list):
+        if len(facts)>len(CROPS) or any(not isinstance(r,dict) or not isinstance(r.get("crop"),str) or not isinstance(r.get("status"),str) for r in facts):
+            raise ValueError("Complete both columns of each crop assessment.")
+        if len({r["crop"] for r in facts}) != len(facts):
+            raise ValueError("Use one assessment per crop.")
+        facts={r["crop"]:r["status"] for r in facts}
+    if not isinstance(facts,dict) or not set(facts)<=set(CROPS):
+        raise ValueError("Check crop names in the local evidence.")
+    for crop, status in facts.items():
+        if status not in ("Unsuitable","No buyer","Trial only","Reviewed and market checked"):
+            raise ValueError("Choose a supported crop assessment.")
+    if facts:
+        if not out.get("adviser") or not out.get("adviser_date"):
+            raise ValueError("Crop evidence needs a dated local assessment.")
+        if "Reviewed and market checked" in facts.values() and not out.get("buyer"):
+            raise ValueError("Record the buyer reference for a checked market.")
+        out["crop_evidence"]=dict(facts)
     confirmed=record.get("confirmed_inputs",[])
     if not isinstance(confirmed,list) or any(k not in ("farm area","current crops","opening cash","household withdrawals","existing debt","pump reading and intake","transition budget","cultivation expenses","sale dates") for k in confirmed):raise ValueError("Unrecognized confirmed input.")
     if confirmed:

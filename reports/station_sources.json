@@ -1,0 +1,23 @@
+{
+  "telemetry": {
+    "url": "https://nwdp.nwic.gov.in/dataset/ff1f7483-583f-44f4-aa70-7c02b7c6a4fc/resource/bb91daa1-98e5-4870-ba07-f93806c8dbea/download/gwl_tel_6_hourly_punjab_gw_pb_2026_2030.csv",
+    "sha256": "f6926ffbd1f81d1959615218ae6c05d8bc6f49982f90af0f7a7f387c8575dfad",
+    "rows_three_districts": 183526,
+    "last_timestamp": "2026-12-13 18:00:00",
+    "datum_populated": 0
+  },
+  "manual_prior": {
+    "url": "https://nwdp.nwic.gov.in/dataset/956add67-cba9-41a5-9d5c-96d73db44aef/resource/862305d4-0384-4af2-9dca-122e6db0a1c2/download/gwl_manual_quarterly_cgwb_pb_2021_2025.csv",
+    "sha256": "2707e2c319912d6169548b029268c1b2329c5572097cdfb4817543b0de585d6c",
+    "rows_three_districts": 602,
+    "last_timestamp": "2024-01-01 00:00:00",
+    "datum_populated": 7
+  },
+  "manual_latest": {
+    "url": "https://nwdp.nwic.gov.in/dataset/956add67-cba9-41a5-9d5c-96d73db44aef/resource/cfe24362-d4bf-4316-8ef1-3131dacc4216/download/gwl_manual_quarterly_cgwb_pb_2026_2030.csv",
+    "sha256": "cc7824b6b3b72f9e9818f1ca4edab27eeb37b82d6af4092c9d7801d5389d03b6",
+    "rows_three_districts": 0,
+    "last_timestamp": "NaT",
+    "datum_populated": 0
+  }
+}

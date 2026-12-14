@@ -1,26 +1,27 @@
 priority,id,crop,assumed_INR_t,break_even_INR_t,assumed_t_ha,break_even_t_ha
-Retain current rotation,2474ab6f2176,paddy,23200.0,23200.0,6.8,6.8
-Retain current rotation,2474ab6f2176,wheat,24250.0,24250.0,5.1,5.1
-Maximum Income,4a0dbaa25c02,maize,19135.0,18012.69,5.6,5.272
-Maximum Income,4a0dbaa25c02,wheat,24250.0,23017.66,5.1,4.841
-Maximum Income,4a0dbaa25c02,pulses,69456.0,58028.81,1.1,0.919
-Maximum Water Saving,973200c45f44,maize,19135.0,19408.02,5.6,5.68
-Maximum Water Saving,973200c45f44,wheat,24250.0,24549.79,5.1,5.163
-Balanced Sustainability,0101322d8755,maize,19135.0,19122.85,5.6,5.596
-Balanced Sustainability,0101322d8755,wheat,24250.0,24223.32,5.1,5.094
-Balanced Sustainability,0101322d8755,oilseeds,50575.0,50489.95,1.6,1.597
-Balanced Sustainability,0101322d8755,pulses,69456.0,69332.3,1.1,1.098
-Low Budget,bab67d3ff0d0,paddy,23200.0,22638.82,6.8,6.636
-Low Budget,bab67d3ff0d0,wheat,24250.0,23501.76,5.1,4.943
-No New Loan,0101322d8755,maize,19135.0,19122.85,5.6,5.596
-No New Loan,0101322d8755,wheat,24250.0,24223.32,5.1,5.094
-No New Loan,0101322d8755,oilseeds,50575.0,50489.95,1.6,1.597
-No New Loan,0101322d8755,pulses,69456.0,69332.3,1.1,1.098
-Financially Safest,973200c45f44,maize,19135.0,19408.02,5.6,5.68
-Financially Safest,973200c45f44,wheat,24250.0,24549.79,5.1,5.163
-Lowest Climate Risk,973200c45f44,maize,19135.0,19408.02,5.6,5.68
-Lowest Climate Risk,973200c45f44,wheat,24250.0,24549.79,5.1,5.163
-Phased Transition,0db3382a5dd4,paddy,23200.0,23257.66,6.8,6.817
-Phased Transition,0db3382a5dd4,maize,19135.0,19298.36,5.6,5.648
-Phased Transition,0db3382a5dd4,wheat,24250.0,24317.27,5.1,5.114
-Phased Transition,0db3382a5dd4,oilseeds,50575.0,51432.65,1.6,1.627
+Retain current rotation,c335fe36c4cc,paddy,23200.0,23200.0,6.8,6.8
+Retain current rotation,c335fe36c4cc,wheat,24250.0,24250.0,5.1,5.1
+Maximum Income,6bd16b8f1cc2,maize,19135.0,18012.69,5.6,5.272
+Maximum Income,6bd16b8f1cc2,wheat,24250.0,23017.66,5.1,4.841
+Maximum Income,6bd16b8f1cc2,pulses,69456.0,58028.81,1.1,0.919
+Maximum Water Saving,e3cac40eae38,maize,19135.0,19408.02,5.6,5.68
+Maximum Water Saving,e3cac40eae38,wheat,24250.0,24549.79,5.1,5.163
+Balanced Sustainability,7430f71c9375,maize,19135.0,19122.85,5.6,5.596
+Balanced Sustainability,7430f71c9375,wheat,24250.0,24223.32,5.1,5.094
+Balanced Sustainability,7430f71c9375,oilseeds,50575.0,50489.95,1.6,1.597
+Balanced Sustainability,7430f71c9375,pulses,69456.0,69332.3,1.1,1.098
+Low Budget,b88757d22659,paddy,23200.0,22788.69,6.8,6.679
+Low Budget,b88757d22659,maize,19135.0,18385.84,5.6,5.381
+Low Budget,b88757d22659,wheat,24250.0,23920.96,5.1,5.031
+No New Loan,7430f71c9375,maize,19135.0,19122.85,5.6,5.596
+No New Loan,7430f71c9375,wheat,24250.0,24223.32,5.1,5.094
+No New Loan,7430f71c9375,oilseeds,50575.0,50489.95,1.6,1.597
+No New Loan,7430f71c9375,pulses,69456.0,69332.3,1.1,1.098
+Financially Safest,e3cac40eae38,maize,19135.0,19408.02,5.6,5.68
+Financially Safest,e3cac40eae38,wheat,24250.0,24549.79,5.1,5.163
+Lowest Climate Risk,e3cac40eae38,maize,19135.0,19408.02,5.6,5.68
+Lowest Climate Risk,e3cac40eae38,wheat,24250.0,24549.79,5.1,5.163
+Phased Transition,f3838b19e5c2,paddy,23200.0,23257.66,6.8,6.817
+Phased Transition,f3838b19e5c2,maize,19135.0,19298.36,5.6,5.648
+Phased Transition,f3838b19e5c2,wheat,24250.0,24317.27,5.1,5.114
+Phased Transition,f3838b19e5c2,oilseeds,50575.0,51432.65,1.6,1.627

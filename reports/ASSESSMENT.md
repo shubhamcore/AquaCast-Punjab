@@ -1,18 +1,15 @@
-# Judge-style assessment · AquaCast 3.1
+# Judge-style self-assessment · 3.2
 
-**89/100** is the release author's assessment on the prior nine-category rubric. The independent 3.0 audit supplied by the owner scored 86/100. The reviewers differ, so a precise three-point improvement cannot be attributed to the software alone.
+This is a developer assessment with explicit deductions. The independent score reported for the preceding release was 88/100. RISE has not scored this release here.
 
-| Dimension | Points | Basis |
+| Criterion | Score | Evidence and deduction |
 |---|---:|---|
-| Problem relevance | 10/10 | Real decision with water, budget, credit and timing consequences for Punjab growers. |
-| Innovation | 14/15 | Farmer can compare keeping the current farm with feasible changes under local market, water and liquidity constraints. Alternatives remain a finite search. |
-| Functionality | 15/15 | Four working screens, traceable case, phased transitions, exports, monthly risk and user-controlled field records. |
-| AI and forecasting | 12/15 | Preserved trained models, horizon-specific selection and chronological calibration. Individual wells have poor interval coverage. |
-| Data and scientific validation | 12/15 | Independent source, 88 wells, 160 exact-date comparisons and persistence. One origin, spatial dependence and uncertain sign/datum limit generalization. |
-| User experience | 9/10 | Offline, multilingual phone view and one applied case across channels. Genuine farmer usability remains to be measured. |
-| Economic and environmental impact | 8/10 | Shows working-capital needs and scenarios where a plan loses money. Farm-level pumping and realized cash changes remain unmeasured. |
-| Deployment and reliability | 4/5 | Portable runtime, local files, free deployment and reproducible checks. Free-tier sleep and venue hardware remain operational constraints. |
-| Communication and reproducibility | 5/5 | Editable 18-slide deck, PDF, field template, source and explicit adverse outcomes. |
-| **Total** | **89/100** | **No official RISE ranking or selection prediction.** |
-
-For a stronger competition case, freeze a dated recommendation and an intended decision before demoing. Add one real downstream decision or documented deferral, an adviser review and consent. For scientific improvement, freeze new forecasts at multiple dates and evaluate independently matched station changes with a confirmed sign and datum. Both advances require evidence outside the release.
+| Decision relevance | 14/15 | Shows cash and water conflicts, including when the current rotation violates the ceiling. Actual grower decision pending. |
+| Functional integration | 15/15 | Shared cases, three water/finance ledgers, exports, model selection and four dashboards exercised. |
+| Forecasting | 12/15 | Chronological model comparisons and a usable station baseline in supported cells. The district target is old and reconstructed. |
+| Scientific evidence | 13/15 | Distinct holdout stations and later dates, native-unit evaluation, error and interval widths. One seasonal archive and missing vertical references limit transfer. |
+| Accessibility and field use | 9/10 | Three phone languages and an offline route. No independently observed farmer usability test. |
+| Economic and environmental impact | 8/10 | Cash reversals and practical constraints quantified; realized pumping and income remain unmeasured. |
+| Delivery reliability | 9/10 | Runtime, public and local evidence in the verification report. Venue hardware and sustained traffic untested. |
+| Reproducibility | 10/10 | Source, data hashes, models, evaluation code, demo figures and test evidence supplied. |
+| Total | 90/100 | Strong planning prototype with consequential uncertainty and field-evidence gaps. |

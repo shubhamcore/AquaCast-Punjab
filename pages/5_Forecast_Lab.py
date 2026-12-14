@@ -258,8 +258,10 @@ def active_forecast(name):
 fc = active_forecast(district)
 from src.forecast_status import clock_status,intervals,validation,observation_source
 status=clock_status(str(df.date.iloc[-1].date()),horizon)
-st.warning(f"Historical district replay · reference {status['reference']} ({status['age_days']} days old) · {horizon}-day target {status['target']} · {status['status']}. Current operational groundwater forecast unavailable.")
-st.caption(f"Latest available external telemetry timestamp for {district}: {observation_source()['latest_timestamp_by_district'][district]}. The external readings evaluate transfer to wells. Refreshing weather updates atmospheric inputs only.")
+st.warning(f"Historical district replay · reference {status['reference']} ({status['age_days']} days old) · {horizon}-day target {status['target']} · {status['status']}. A current district forecast requires a newer district reference.")
+st.caption(f"October transfer study source timestamp for {district}: {observation_source()['latest_timestamp_by_district'][district]}. The external readings evaluate transfer to wells. Refreshing weather updates atmospheric inputs only.")
+from src.station_outlook import render as show_station
+show_station(district,horizon)
 with st.expander("Measured well check and prediction interval audit"):
     rows=validation()["cells"]
     st.dataframe(pd.DataFrame([r for r in rows if r["district"]==district]),hide_index=True)
@@ -270,7 +272,7 @@ if provider == "Historical replay":
     st.caption("Original checkpoint · historical reconstruction · dropout spread has no verified coverage.")
 else:
     active_row = issue_forecast(district, provider)[list(HORIZONS).index(horizon)]
-    st.info(f"{active_row['model']} · reference {active_row['reference']} · data {active_row['data_version']} · v3.1. "
+    st.info(f"{active_row['model']} · reference {active_row['reference']} · data {active_row['data_version']} · v3.2. "
             f"Outer evaluation coverage {active_row['coverage']:.1f}% for a {2*active_row['radius']:.2f} m wide interval. "
             f"Scored against reconstructed district depths. Generated {active_row['generated']}.")
     fold = evidence()[district][str(horizon)][-1]

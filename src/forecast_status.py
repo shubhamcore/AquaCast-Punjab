@@ -22,7 +22,9 @@ def stress_evidence(district):
     df=pd.read_csv(ROOT/"external_pairs.csv")
     values=df.loc[df.district==district,"conditional_measured_change_m"].abs()
     rates=[min(c["coverage_pct"],c.get("seasonal_coverage_pct",100)) for c in validation()["cells"] if c["district"]==district and c.get("n",0)]
-    return float(values.quantile(.9)),min(rates)
+    from .station_outlook import evaluation
+    measured=[c.get("radius_m",0) for c in evaluation()["cells"] if c["district"]==district]
+    return max(float(values.quantile(.9)),*measured),min(rates)
 
 @lru_cache(maxsize=1)
 def observation_source():

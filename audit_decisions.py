@@ -26,7 +26,11 @@ def main():
     for title,base,plan,terms in cases:
         current,out=evaluate(base),evaluate(plan)
         m=cashflow(base,plan,current,out,terms)
-        rows.append(dict(case=title,baseline_draft_m3=current.gw_draft_m3,planned_draft_m3=out.gw_draft_m3,
+        from src.pump_limits import farm_limit, enforce_water
+        from src.adaptive import issue_forecast
+        limit,driver=farm_limit(issue_forecast(base.district),current.gw_draft_m3,terms)
+        enforce_water(m,limit,driver)
+        rows.append(dict(cap_m3=limit.cap_m3,moderate_m3=m["monthly_cases"]["Moderate"]["pumping_m3"],severe_m3=m["monthly_cases"]["Severe"]["pumping_m3"],case=title,baseline_draft_m3=current.gw_draft_m3,planned_draft_m3=out.gw_draft_m3,
                          baseline_first_year=m["baseline_first_year"],**{k:m[k] for k in ("first_year_cash","annual_cash","baseline_stressed","stressed_cash","minimum_balance","emi","npv","feasible")}))
     pd.DataFrame(rows).to_csv(root/"decision_stress.csv",index=False)
     print(pd.DataFrame(rows)[["case","emi","minimum_balance","feasible"]].to_string(index=False))

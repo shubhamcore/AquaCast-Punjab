@@ -13,13 +13,13 @@ from .carbon import IRRIGATION_LABELS, RESIDUE_PATHS
 from .crop_library import CROPS
 from .farm_twin import evaluate
 from .finals_ui import inputs as case_inputs, comparison, monthly as monthly_chart
-from .finals_decisions import benchmark, break_even
+from .finals_decisions import benchmark, break_even, paired_sensitivity
 from .field_record import clean
 from pathlib import Path
 
 
 @st.cache_data(show_spinner="Checking crop plans against your cash-flow limits…", max_entries=24)
-def cached_alternatives(base, terms, calculation_schema):
+def cached_alternatives(base, terms, calculation_schema, as_of):
     return alternatives(base, terms, include_catalogue=True)
 
 
@@ -72,14 +72,14 @@ def render_action_plan(default):
                 records=[]
                 for uploaded_case in files:
                     farm, limits, objective, _ = restore(uploaded_case.getvalue())
-                    cases, _, _, _ = cached_alternatives(farm,limits,VERSION)
+                    cases, _, _, _ = cached_alternatives(farm,limits,VERSION,datetime.now().date().isoformat())
                     cases["Retain current rotation"]=benchmark(farm,limits)
                     if objective not in cases:
                         records.append({"File":uploaded_case.name,"Result":"No feasible matching option"})
                         continue
                     candidate,outcome,money,_=cases[objective]
                     records.append({"File":uploaded_case.name,"District":farm.district,"Area (ha)":farm.hectares,
-                                    "Plan":scenario_id(farm,candidate,limits),"Pumping (m³)":round(outcome.gw_draft_m3),
+                                    "Model checks":"Pass" if money["feasible"] else "Fails limits","Plan":scenario_id(farm,candidate,limits),"Pumping (m³)":round(outcome.gw_draft_m3),
                                     "Year one (INR)":round(money["first_year_cash"])})
                 st.dataframe(pd.DataFrame(records),hide_index=True)
             except ValueError as exc:
@@ -229,23 +229,13 @@ def render_action_plan(default):
                 st.session_state["action_request"]=(scope,updated,terms,priority,village,datetime.now(timezone.utc).isoformat(timespec="microseconds"))
                 st.session_state.pop("applied_action_plan",None);st.session_state.pop("previous_action_plan",None);st.rerun()
             except (TypeError,ValueError) as exc:st.error(str(exc))
-    options,count,eligible,records=cached_alternatives(base,terms,VERSION)
+    options,count,eligible,records=cached_alternatives(base,terms,VERSION,datetime.now().date().isoformat())
     options=dict(options)
     retain=comparison(options,base,terms,records)
-    st.caption(f"{eligible:,} feasible of {count:,} agronomically screened candidates. Options may select the same crop plan.")
+    st.caption(f"{eligible:,} pass the model limits out of {count:,} candidate configurations. Options may select the same crop plan.")
     if not options:
-        from .adaptive import issue_forecast
-        from .pump_limits import pump_limit
-        try:
-            outlook=issue_forecast(base.district)[-1]
-        except (OSError,KeyError,ValueError):
-            outlook=None
-        limit=pump_limit(outlook,evaluate(base).gw_draft_m3,depth=terms.pump_depth,intake=terms.intake,flow=terms.flow,hours=terms.hours)
-        st.caption(limit.reason)
-        if limit.cap_m3 is not None:
-            st.write(f"Annual pumping limit used: {limit.cap_m3:,.0f} m³.")
-        st.warning("No candidate met the limits. The current rotation is available as a financial reference. Verify water access and reserves before acting.")
-        retain[2].update(pumping_cap_m3=limit.cap_m3,pumping_reason=limit.reason)
+        st.caption(retain[2]["pumping_reason"])
+        st.warning("No candidate met the limits. The current rotation remains available as a reference. Check the displayed water and reserve shortfalls before acting.")
     options["Retain current rotation"]=retain
     if priority not in options:
         st.info(f"No {priority} option met the limits. Choose another option or revise the inputs.")
@@ -274,6 +264,10 @@ def render_action_plan(default):
         st.write(f"Additional up-front incentive needed for year-one cash parity: INR {finance['break_even_year_one_grant']:,.0f}. For discounted NPV parity: INR {finance['break_even_npv_grant']:,.0f}.")
         st.caption("Each row varies one crop on the proposed farm, holding the reference farm and all other prices, costs and yields fixed. A payment after year one cannot close that year's gap.")
         st.dataframe(pd.DataFrame(thresholds),hide_index=True)
+    sensitivity=paired_sensitivity(base,plan,terms)
+    with st.expander("Would a small change reverse the cash advantage?"):
+        st.caption("Both rotations face the same shock. Price, yield and input rows also use moderate dry weather. The payment-delay and switching-cost rows use normal weather. Opening cash includes the reserve across the selected term.")
+        st.dataframe(pd.DataFrame(sensitivity),hide_index=True)
     current = evaluate(base)
     plan_id = scenario_id(base, plan, terms)
     st.write(f"**{label} · {plan_id}** · {_layout(plan)} · {IRRIGATION_LABELS[plan.irrigation]}")
@@ -282,6 +276,9 @@ def render_action_plan(default):
              f"Cash under downside **INR {finance['stressed_cash']:,.0f}/year**")
     st.caption("Balanced ranks feasible plans on relative changes from this farm: 45% cash, 35% groundwater and 20% emissions.")
     st.caption("Before committing, confirm local prices, buyers, equipment compatibility and the installed quote. Check crop dates with your adviser.")
+    pending=[c for c,share in plan.allocation.items() if share>base.allocation.get(c,0)+1e-8 and base.field_record.get("crop_evidence",{}).get(c)!="Reviewed and market checked"]
+    if pending:
+        st.warning("Before committing acreage, verify the plot and buyer for " + ", ".join(pending) + ". These crop changes are conditional.")
     saved = st.session_state.get("applied_action_plan")
     if st.button("Apply Recommended Plan", type="primary",disabled=not finance["feasible"]):
         st.session_state["previous_action_plan"] = saved
@@ -323,8 +320,10 @@ def render_action_plan(default):
                         "Sources: AquaCast crop library and district priors. See Forecast Lab for the district-level historical replay.",
                         "These are illustrative annual cash flows and modelled estimates. The report contains no verified emissions credits or loan approval."]})
     data["sections"]["Field case and evidence"]=[f"{k}: {v}" for k,v in base.field_record.items()] or ["Illustrative reference. No field case entered."]
-    data["sections"]["Downside and working capital"]=[f"{name}: year-one INR {v['first_year_cash']:,.0f}; opening cash needed INR {v['seasonal_opening_cash']:,.0f} for the first season and INR {v['required_opening_cash']:,.0f} for the full term." for name,v in finance["monthly_cases"].items()]
+    data["sections"]["Downside and working capital"]=[f"{name}: year-one INR {v['first_year_cash']:,.0f}; opening cash needed INR {v['seasonal_opening_cash']:,.0f} for the first season and INR {v['required_opening_cash']:,.0f} for the full term. Pumping {v['pumping_m3']:,.0f} m3; over cap {v['excess_m3']:,.0f} m3; water check {v['water_feasible']}." for name,v in finance["monthly_cases"].items()]
     data["sections"]["First-year price and yield parity"]=[f"{r['crop']}: INR {r['break_even_INR_t']:,.2f}/tonne or {r['break_even_t_ha']:.3f} tonnes/hectare with other inputs held fixed." for r in thresholds]
+    data["paired_sensitivity"]=sensitivity
+    data["sections"]["Sensitivity against keeping current crops"]=[f"{r['case']} | year-one advantage INR {r['difference_INR']:,.0f} | required capital INR {r['full_term_opening_INR']:,.0f}" for r in sensitivity]
     data["sections"]["Decision limits"]=["Reported field inputs are user-supplied. Unentered items use model assumptions. A field quote or assessment needs independent verification. District replay is not a live well forecast."]
     if saved and saved["id"]==plan_id:
         saved["export"]=data
@@ -334,7 +333,7 @@ def render_action_plan(default):
     st.caption(f"Export case {case_ref} · {plan_id} · engine {VERSION}")
     from .case_report import case_html
     st.download_button("Case study · print or save (Hindi / Punjabi supported)",case_html(data),f"aquacast-{plan_id}-case.html","text/html",on_click="ignore")
-    ledger_rows=[dict(id=plan_id,version=VERSION,scenario=case,month=idx+1,net_INR=flow,closing_INR=(row["monthly_balance"][idx] if row["monthly_balance"] else None)) for case,row in finance["monthly_cases"].items() for idx,flow in enumerate(row["monthly_flow"])]
+    ledger_rows=[dict(id=plan_id,version=VERSION,scenario=case,annual_pumping_m3=row["pumping_m3"],annual_cap_m3=row["pumping_cap_m3"],annual_excess_m3=row["excess_m3"],water_feasible=row["water_feasible"],month=idx+1,net_INR=flow,closing_INR=(row["monthly_balance"][idx] if row["monthly_balance"] else None)) for case,row in finance["monthly_cases"].items() for idx,flow in enumerate(row["monthly_flow"])]
     st.download_button("Monthly stress ledger CSV",pd.DataFrame(ledger_rows).to_csv(index=False),f"aquacast-{plan_id}-monthly.csv","text/csv",on_click="ignore")
     pdf, js, csv = st.columns(3)
     try:

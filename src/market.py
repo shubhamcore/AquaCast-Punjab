@@ -11,7 +11,7 @@ def read_quotes(payload):
     frame=pd.read_csv(BytesIO(payload),usecols=expected)
     if frame.empty or len(frame)>1000 or frame.isna().any().any():
         raise ValueError("Supply 1–1000 complete price rows.")
-    frame["crop"]=frame.crop.str.strip().str.lower()
+    frame["crop"]=frame.crop.astype(str).str.strip().str.lower()
     frame["market"]=frame.market.astype(str).str.strip()
     frame["date"]=pd.to_datetime(frame.date,format="%Y-%m-%d",errors="raise")
     if (not frame.crop.isin(CROPS).all() or not frame.market.str.len().between(1,80).all()

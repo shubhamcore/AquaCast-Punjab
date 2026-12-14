@@ -1,0 +1,8 @@
+case,plan_year1_INR,retain_year1_INR,difference_INR,parity_support_INR,full_term_opening_INR,new_EMI_INR,meets_EMI_limit
+Normal,131101.72,130965.65,136.07,0.0,156602.76,0.0,True
+Crop price -5%,106336.29,102822.15,3514.14,0.0,156602.76,0.0,True
+Yield -5%,106336.29,102822.15,3514.14,0.0,156602.76,0.0,True
+Cultivation cost +10%,95210.94,87775.21,7435.72,0.0,171263.03,0.0,True
+Receipts one month later,54700.12,130965.65,-76265.53,76265.53,156602.76,0.0,True
+Switching cost +20%,130591.8,130965.65,-373.85,373.85,156772.74,42.49,False
+Severe combined downside,-42237.2,-68421.21,26184.01,0.0,353213.76,0.0,True

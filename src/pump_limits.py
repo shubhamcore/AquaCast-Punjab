@@ -40,3 +40,25 @@ def pump_limit(forecast, baseline_draft, *, depth=None, intake=None, flow=None, 
         return bounded(baseline_draft, "Historical district reference exceeds 30 days: avoid expanding pumping until a recent reading is checked.")
     return PumpDecision(cap, "Pump flow and available hours constrain volume when both are supplied.")
 
+
+
+def enforce_water(finance, limit, forecast):
+    """Compare annual demand in every modeled weather scenario with the binding cap."""
+    breaches = []
+    for name, case in finance["monthly_cases"].items():
+        excess = max(0.0, case["pumping_m3"] - limit.cap_m3) if limit.cap_m3 is not None else 0.0
+        case.update(pumping_cap_m3=limit.cap_m3, excess_m3=excess, water_feasible=excess <= 1e-6)
+        if not case["water_feasible"]:
+            breaches.append(name)
+    finance.update(pumping_cap_m3=limit.cap_m3, pumping_reason=limit.reason, forecast=forecast,
+                   water_feasible=not breaches, breached_scenarios=breaches,
+                   feasible=finance["feasible"] and not breaches)
+    return finance
+
+def farm_limit(forecasts, baseline, terms):
+    if not isinstance(forecasts,(tuple,list)):
+        forecasts=[forecasts]
+    decisions=[(pump_limit(row,baseline,depth=terms.pump_depth,intake=terms.intake,flow=terms.flow,hours=terms.hours),row)
+               for row in forecasts or [None]]
+    # When limits tie, prefer the longest horizon to retain the existing summary.
+    return min(reversed(decisions),key=lambda pair: float("inf") if pair[0].cap_m3 is None else pair[0].cap_m3)

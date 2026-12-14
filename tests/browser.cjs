@@ -10,14 +10,14 @@ const assert=require('node:assert/strict');
   await page.goto(origin,{waitUntil:'domcontentloaded',timeout:90000});
   let app;
   for(let i=0;i<100&&!app;i++){
-   for(const frame of page.frames())if(await frame.getByTestId('stSidebar').getByText('Finals release · Monthly stress tests and field case reports').count() && await frame.getByTestId('stFileUploader').filter({hasText:'Optional local market history'}).count())app=frame;
+   for(const frame of page.frames())if(await frame.getByTestId('stSidebar').getByText('Finals release · Drought caps and measured station checks').count() && await frame.getByTestId('stFileUploader').filter({hasText:'Optional local market history'}).count())app=frame;
    if(!app && !process.env.AQUACAST_OFFLINE && i>0 && i%15===0 && !await page.getByTestId("stSidebar").count())await page.reload({waitUntil:'domcontentloaded'});
    if(!app){for(const frame of page.frames()){const wake=frame.getByText(/Yes, get this app back up/i).first();if(await wake.isVisible().catch(()=>false)){await wake.click({timeout:6000}).catch(()=>{});console.log("Requested free-tier wake");break}}if(i%6===0)console.log('Startup:',(await page.locator('body').innerText()).slice(-420));await page.waitForTimeout(4000)}
   }
   assert.ok(app,'Anonymous session could not see the application.');
   const sidebar=app.getByTestId('stSidebar');
-  await sidebar.getByText('AquaCast 3.1 · Punjab farm decision support').waitFor({timeout:90000});
-  console.log('Anonymous AquaCast 3.1 session',origin);
+  await sidebar.getByText('AquaCast 3.2 · Punjab farm decision support').waitFor({timeout:90000});
+  console.log('Anonymous AquaCast 3.2 session',origin);
   await app.getByRole('button',{name:'Load demo for this farm'}).click();
   await app.getByRole('button',{name:'Apply Recommended Plan'}).click({timeout:180000});
   await app.getByText(/Active plan .*Balanced Sustainability/).first().waitFor({timeout:90000});
@@ -37,7 +37,10 @@ const assert=require('node:assert/strict');
   const jsonDownload=page.waitForEvent('download');await app.getByText('Scenario JSON',{exact:true}).click();
   const jsonFile=await jsonDownload;
   const exported=JSON.parse(await fs.readFile(await jsonFile.path(),'utf8'));
-  assert.equal(exported.id,facts.scenario_id);assert.equal(exported.version,'3.1.0');assert.ok(Math.abs(exported.finance.first_year_cash-facts.finance.first_year_cash)<.01);
+  assert.ok(exported.finance.water_feasible);
+  assert.ok(Object.values(exported.finance.monthly_cases).every(c=>c.pumping_m3<=c.pumping_cap_m3 && c.water_feasible));
+  assert.ok(exported.paired_sensitivity.find(c=>c.case==='Receipts one month later').difference_INR<0);
+  assert.equal(exported.id,facts.scenario_id);assert.equal(exported.version,'3.2.0');assert.ok(Math.abs(exported.finance.first_year_cash-facts.finance.first_year_cash)<.01);
   console.log('Downloaded scenario JSON with matching cash and ID.');
   const pdfDownload=page.waitForEvent('download',{timeout:45000});
   await app.getByText('Download Complete Farm Action Plan',{exact:true}).first().click();
@@ -85,6 +88,9 @@ const assert=require('node:assert/strict');
    if(name==='Farmer Phone'){await app.getByText('Home',{exact:true}).last().click();await app.getByText('WhatsApp',{exact:true}).first().click();}
    else assert.ok(chartCount>0,'No graphs on '+name);
    if(name==='Forecast Lab'){
+    await app.getByText('Measured monitoring station · date, native level and outlook',{exact:true}).click();
+    assert.ok(await app.getByText(/on the station's recorded scale/).first().isVisible());
+    console.log('Verified dated station reading beside the historical district forecast.');
     await app.getByRole('tab',{name:/Digital Twin/}).first().click();
     for(const [label,suffix] of [['Full daily timeseries (CSV)','daily_timeseries.csv'],['Well-network risk table (CSV)','well_risk.csv']]){
      const pending=page.waitForEvent('download',{timeout:45000});

@@ -2,13 +2,13 @@
 from dataclasses import asdict, dataclass, replace
 from hashlib import sha256
 import json
-from math import isfinite
+from math import isfinite, expm1, log1p
 from pathlib import Path
 
 from .farm_twin import evaluate
 from .optimizer import IRRIGATION_CAPEX_INR_PER_HA, RESIDUE_CAPEX_INR_PER_HA, optimize
 
-VERSION = "3.1.0"
+VERSION = "3.2.0"
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -63,7 +63,7 @@ class Terms:
 def monthly_payment(principal, annual_rate, years):
     n = 12 * years
     rate = annual_rate / 1200
-    return principal / n if rate == 0 else principal * rate / (1 - (1 + rate) ** -n)
+    return principal / n if rate == 0 else principal * rate / (-expm1(-n * log1p(rate)))
 
 
 def transition_cost(base, plan, terms):
@@ -129,7 +129,7 @@ def cashflow(base, plan, current, proposed, terms):
         down + 1e-6 >= net_capex * terms.minimum_down_pct / 100
         and emi <= terms.monthly_limit + 1e-6
         and stress_cash >= max(terms.income_floor, baseline_stressed) - 1e-6
-        and proposed.yield_t * (1 - terms.yield_shock_pct / 100) >= terms.minimum_yield
+        and proposed.yield_t * (1 - monthly_cases["Severe"]["shocks"][0] / 100) >= terms.minimum_yield
         and proposed.climate_risk <= terms.max_climate_risk
     )
     ledger = dict(ledger, monthly_balance=ledger["monthly_balance"][:12])
@@ -144,17 +144,18 @@ def cashflow(base, plan, current, proposed, terms):
 
 def alternatives(base, terms, forecast_override="bundled", include_catalogue=False):
     from .adaptive import issue_forecast
-    from .pump_limits import pump_limit
+    from .pump_limits import pump_limit, enforce_water
     if forecast_override == "bundled":
         try:
-            forecast = issue_forecast(base.district)[-1]
+            forecast = issue_forecast(base.district)
         except (OSError, ValueError, KeyError):
             forecast = None
     else:
         forecast = forecast_override
     result = optimize(base, top_n=100_000)
     current = result.baseline_outcome
-    limit = pump_limit(forecast, current.gw_draft_m3, depth=terms.pump_depth, intake=terms.intake, flow=terms.flow, hours=terms.hours)
+    from .pump_limits import farm_limit
+    limit, forecast = farm_limit(forecast, current.gw_draft_m3, terms)
     criteria = {
         "Maximum Income": lambda r: r[2]["annual_cash"],
         "Maximum Water Saving": lambda r: -r[1].gw_draft_m3,
@@ -180,6 +181,10 @@ def alternatives(base, terms, forecast_override="bundled", include_catalogue=Fal
                        irrigation=row.irrigation, residue=row.residue)
         from .crop_library import CROPS
         new_share = max(sum(max(0,v-base.allocation.get(k,0)) for k,v in plan.allocation.items() if CROPS[k].season==season) for season in ("Kharif","Rabi","Zaid"))
+        local=base.field_record.get("crop_evidence",{})
+        if any(plan.allocation.get(c,0)-base.allocation.get(c,0) > (0.25 if state=="Trial only" else 0)+1e-8
+               for c,state in local.items() if state in ("Trial only","Unsuitable","No buyer")):
+            continue
         if new_share>terms.transition_limit_pct/100+1e-8:
             continue
         # Capital, production and modelled income pre-screen. Final checks use evaluate().
@@ -193,9 +198,7 @@ def alternatives(base, terms, forecast_override="bundled", include_catalogue=Fal
         if limit.cap_m3 is not None and outcome.gw_draft_m3 > limit.cap_m3+1e-6:
             continue
         finance = cashflow(base, plan, current, outcome, terms)
-        if terms.flow is not None and terms.hours is not None and any(c["pumping_m3"]>terms.flow*terms.hours+1e-6 for c in finance["monthly_cases"].values()):
-            continue
-        finance.update(pumping_cap_m3=limit.cap_m3, pumping_reason=limit.reason, forecast=forecast)
+        enforce_water(finance, limit, forecast)
         if finance["feasible"]:
             eligible += 1
             # Relative changes against this farm keep the weighted terms dimensionless.
@@ -204,7 +207,7 @@ def alternatives(base, terms, forecast_override="bundled", include_catalogue=Fal
             carbon_saving = (current.co2e_t-outcome.co2e_t)/max(abs(current.co2e_t),1)
             score = .45*cash_gain + .35*water_saving + .20*carbon_saving
             candidate = (plan,outcome,finance,score)
-            catalogue.append(dict(rotation=plan.allocation,irrigation=plan.irrigation,residue=plan.residue,pumping_m3=outcome.gw_draft_m3,annual_cash=finance["annual_cash"],first_year=finance["first_year_cash"],npv=finance["npv"],severe_working_capital=finance["monthly_cases"]["Severe"]["required_opening_cash"]))
+            catalogue.append(dict(severe_pumping_m3=finance["monthly_cases"]["Severe"]["pumping_m3"],pumping_cap_m3=limit.cap_m3,water_feasible=True,rotation=plan.allocation,irrigation=plan.irrigation,residue=plan.residue,pumping_m3=outcome.gw_draft_m3,annual_cash=finance["annual_cash"],first_year=finance["first_year_cash"],npv=finance["npv"],severe_working_capital=finance["monthly_cases"]["Severe"]["required_opening_cash"]))
             for name,key in criteria.items():
                 if name=="Phased Transition" and not 0<new_share<=0.30+1e-8:
                     continue
